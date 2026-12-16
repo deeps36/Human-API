@@ -5,6 +5,7 @@ COPY pyproject.toml ./
 COPY src ./src
 RUN pip install --no-cache-dir -e ".[dev]"
 COPY tests ./tests
+COPY evals ./evals
 
 EXPOSE 8000
 CMD ["uvicorn", "--factory", "human_api.main:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "src"]

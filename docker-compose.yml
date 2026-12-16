@@ -17,13 +17,18 @@ services:
 
   backend:
     build: ./backend
+    env_file:
+      - path: .env          # optional: HUMAN_API_LLM_PROVIDER, ANTHROPIC_API_KEY, ...
+        required: false
     environment:
       HUMAN_API_DATABASE_URL: postgresql+psycopg://human_api:human_api@db:5432/human_api
+      HUMAN_API_CHECKPOINT_PATH: /app/data/checkpoints.sqlite
     ports:
       - "8000:8000"
     volumes:
       - ./backend/src:/app/src
       - ./backend/tests:/app/tests
+      - checkpoints:/app/data
     depends_on:
       db:
         condition: service_healthy
@@ -39,3 +44,4 @@ services:
 
 volumes:
   pgdata:
+  checkpoints:
