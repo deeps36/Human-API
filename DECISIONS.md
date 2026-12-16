@@ -65,3 +65,29 @@ Production incident in production → P1, other incidents → P2, bug in product
 
 ### D15. Project name
 Kept as `human_api` for now. Open question: if "Human API" was a former employer's product name, rename before the repo is shared widely.
+
+## Phase 2: LLM extraction
+
+### D16. Evidence quotes, verified in code
+The extractor returns `{name, value, evidence}` per field. `evidence` must be a verbatim quote from the message (case and whitespace ignored). Code rejects any field whose quote is not in the message, any field that does not belong to the thread's issue type, empty values, and duplicates. This is the concrete meaning of "citations verified in code" for extraction: it catches invented facts, and it cannot be argued with.
+
+### D17. Structured outputs, then validation anyway
+Claude is called with `output_config.format` (JSON schema, `additionalProperties: false`), so the shape is constrained by the API. Pydantic still validates every response, because the provider interface must also work for providers without constrained decoding, and because semantic checks (D16) are beyond any schema.
+
+### D18. Bounded retries with feedback
+On a schema error or any rejected field, the extractor retries up to `extraction_max_attempts` (default 3), appending the rejection reasons to the prompt. After the last attempt it keeps only the verified fields from the best attempt. It never loops forever and never accepts an unverified field.
+
+### D19. Provider interface, Claude first
+`LLMProvider.complete_json(system, prompt, schema)` is the whole contract. `ClaudeProvider` uses the official `anthropic` SDK with model `claude-opus-5-5`, effort configurable (default `medium`). It opts in to server-side refusal fallbacks (`fallbacks: "default"`), and it treats `stop_reason` of `refusal` or `max_tokens` as provider errors. An OpenAI or Gemini adapter is one more class with the same method. No other provider ships yet, because none can be tested here.
+
+### D20. A deterministic heuristic extractor
+Regex-based, no network, no cost. It serves three purposes: the default when no API key is configured, the fallback when the LLM provider fails (`FallbackExtractor`), and the baseline the LLM must beat on the golden set. Its output goes through the same validator.
+
+### D21. Clarifying questions are templates, not LLM text
+Questions come from per-field templates, grouped in one message, with the round number and any invalid answer named. They are deterministic, testable and never ask for something that is already known. An LLM could rephrase them later, but it is not needed for correctness.
+
+### D22. The unknown issue type defaults to bug_report
+If the first message does not reveal the type, the thread starts as a bug report, the least urgent type with the most generic fields, and the reporter or assignee can change it.
+
+### D23. Intake is a loop of plain steps
+`IntakeService` runs extract, then propose facts, then announce new conflicts, then perform system actions from `next_action` (ask, enter needs info, request confirmation, draft) until the thread waits on a human. A reply of "confirm" from the reporter, assignee or admin confirms the last summary shown (the stored snapshot), so the stale-summary protection of D5 applies in chat too.

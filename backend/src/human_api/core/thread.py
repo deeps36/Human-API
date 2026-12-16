@@ -66,6 +66,8 @@ class Thread:
         self.max_clarification_rounds = max_clarification_rounds
         self.clarification_rounds = 0
         self.awaiting_answer = False
+        # The field -> version snapshot last shown to the reporter for batch confirmation.
+        self.pending_summary: dict[str, int] | None = None
         self.status = ThreadStatus.CLARIFYING
         self.ledger = FactLedger(clock)
         self.drafts: list[TicketDraft] = []
@@ -122,6 +124,7 @@ class Thread:
 
     def confirm_summary(self, by: str, snapshot: Mapping[str, int]) -> ConfirmationOutcome:
         outcome = self.ledger.confirm_summary(self.actor(by), snapshot)
+        self.pending_summary = None
         self._log(
             by,
             "facts.confirmed_summary",
