@@ -1,7 +1,7 @@
 import { humanize, type ThreadSummary } from "../api";
 import { StatusBadge } from "./StatusBadge";
 
-export type View = "channel" | "audit" | "jira" | "evals";
+export type View = "channel" | "requests" | "audit" | "jira" | "evals";
 
 interface Props {
   threads: ThreadSummary[];
@@ -51,6 +51,7 @@ export function ThreadList({ threads, selectedId, view, onSelect, onNewReport, o
           [
             ["channel", "Channel"],
             ["audit", "Audit log"],
+            ["requests", "Agent requests"],
             ["jira", "Jira"],
             ["evals", "Evaluations"],
           ] as [View, string][]

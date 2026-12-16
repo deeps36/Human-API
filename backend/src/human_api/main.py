@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from human_api.adapters.jira_fake import InMemoryJira
 from human_api.api.auth import AuthError, issue_token, read_token
 from human_api.api.events import Broadcaster
+from human_api.api.tool_requests import register as register_tool_requests
 from human_api.config import Settings
 from human_api.config import settings as default_settings
 from human_api.core.errors import InvalidTransition, PermissionDenied, UnknownUser
@@ -28,7 +29,7 @@ from human_api.retrieval.index import HybridIndex
 from human_api.seed import seed_demo_threads, seed_users
 from human_api.services.duplicates import DuplicateService
 from human_api.services.intake import IntakeService
-from human_api.services.serialize import user_view
+from human_api.services.serialize import iso, user_view
 from human_api.services.threads import ThreadService
 
 
@@ -105,6 +106,11 @@ def create_app(
             if settings.seed_demo_threads:
                 seed_demo_threads(session, rules, jira)
     duplicates.rebuild(session_factory, rules)
+    from human_api.mcp.tools import HumanApiTools, NotFound
+
+    mcp_tools = HumanApiTools(
+        session_factory, threads, refresh_index=lambda: duplicates.rebuild(session_factory, rules)
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -121,6 +127,7 @@ def create_app(
     app.state.threads = threads
     app.state.jira = jira
     app.state.broadcaster = broadcaster
+    app.state.mcp_tools = mcp_tools
 
     app.add_middleware(
         CORSMiddleware,
@@ -146,6 +153,10 @@ def create_app(
     async def _conflict(_: Request, exc: InvalidTransition) -> JSONResponse:
         return _error(409, exc)
 
+    @app.exception_handler(NotFound)
+    async def _tool_not_found(_: Request, exc: NotFound) -> JSONResponse:
+        return _error(404, exc)
+
     @app.exception_handler(KeyError)
     async def _not_found(_: Request, exc: KeyError) -> JSONResponse:
         return _error(404, Exception(f"not found: {exc}"))
@@ -169,6 +180,7 @@ def create_app(
         return user_id
 
     Me = Annotated[str, Depends(current_user)]
+    register_tool_requests(app, mcp_tools, Me)
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -275,7 +287,7 @@ def create_app(
         with session_factory() as session:
             return [
                 {
-                    "at": r.created_at.isoformat(),
+                    "at": iso(r.created_at),
                     "actor": r.actor,
                     "action": r.action,
                     "target": r.target,

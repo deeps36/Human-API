@@ -1,4 +1,4 @@
-"""LangGraph orchestration.
+r"""LangGraph orchestration.
 
 Intake graph (one run per message, no LLM-chosen edges):
 

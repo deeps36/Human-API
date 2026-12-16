@@ -18,6 +18,7 @@ import { Channel } from "./components/Channel";
 import { ThreadPanel } from "./components/ThreadPanel";
 import { AuditPage } from "./components/AuditPage";
 import { JiraPage } from "./components/JiraPage";
+import { RequestsPage } from "./components/RequestsPage";
 import { EvalsPage } from "./components/EvalsPage";
 import { Toasts, type Toast } from "./components/Toasts";
 
@@ -266,6 +267,7 @@ export default function App() {
             </>
           )}
           {view === "audit" && <AuditPage onOpenThread={selectThread} onError={handleError} />}
+          {view === "requests" && <RequestsPage onOpenThread={selectThread} onError={handleError} />}
           {view === "jira" && <JiraPage onOpenThread={selectThread} onError={handleError} />}
           {view === "evals" && <EvalsPage onError={handleError} />}
         </div>

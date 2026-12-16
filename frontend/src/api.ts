@@ -331,6 +331,20 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 const enc = encodeURIComponent;
 const t = (id: string) => `/threads/${enc(id)}`;
 
+/** A write an MCP agent asked for; it runs only after a human approves it. */
+export interface ToolRequest {
+  id: string;
+  tool: "add_thread_comment" | "create_jira_draft" | "publish_jira_ticket";
+  thread_id: string;
+  arguments: Record<string, string>;
+  requested_by: string;
+  status: "pending" | "executed" | "rejected";
+  decided_by: string | null;
+  result: Record<string, string>;
+  created_at: string | null;
+  decided_at: string | null;
+}
+
 export const api = {
   users: () => request<User[]>("GET", "/users"),
   async login(userId: string): Promise<User> {
@@ -364,6 +378,10 @@ export const api = {
   audit: () => request<AuditEntry[]>("GET", "/audit"),
   jiraIssues: () => request<JiraIssue[]>("GET", "/jira/issues"),
   evalRuns: () => request<EvalRun[]>("GET", "/evals/runs"),
+  toolRequests: (status = "") => request<ToolRequest[]>("GET", `/tool-requests?status=${enc(status)}`),
+  approveToolRequest: (id: string) => request<ToolRequest>("POST", `/tool-requests/${enc(id)}/approve`),
+  rejectToolRequest: (id: string, reason: string) =>
+    request<ToolRequest>("POST", `/tool-requests/${enc(id)}/reject`, { reason }),
 };
 
 export function wsUrl(token: string): string {

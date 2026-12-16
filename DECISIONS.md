@@ -154,3 +154,20 @@ Each draft starts an approval run that stops at `interrupt()` in `await_approval
 
 ### D42. Duplicate detection stays a service hook
 Duplicate checks run as a ThreadService `after_change` hook, not a graph node, because they must also run after non-message changes (assign, resolve). Putting them in the intake graph would cover only messages.
+
+### D43. API polish after the UI review
+Every timestamp the API returns carries a UTC offset. Thread summaries carry created_at and updated_at, and updated_at changes on every save. A fact settled by resolving a conflict cites a source message, so draft citations are never null. "Draft anyway" posts a draft message naming the missing fields. Incomplete drafts fall back to the thread title for their summary. Duplicate summaries keep structured citations without inline markers. Dismissed suggestions are flagged, and conflicts name who stated the existing value (`existing_by`).
+
+### D44. Open question: does a bystander's reply use up a clarification round?
+Following D9, any participant's new fact clears "awaiting answer" and counts as the reply. So a bystander who only contradicts a fact uses up a round, and the reporter gets the next round as soon as the conflict is resolved. This matches the decided clarification rule, which does not say whose reply counts, so it is unchanged. Alternatives, if the product owner prefers: count only reporter or assignee replies, count only replies that supply an asked field, or ignore replies whose only effect is a conflict.
+
+## Phase 6: MCP tool layer
+
+### D45. Writes over MCP are requests, approved in the web app
+`human_api.mcp` exposes `search_threads`, `get_thread_summary`, `get_request_status` (read) and `add_thread_comment`, `create_jira_draft`, `publish_jira_ticket` (write) on an mcp 2.x `MCPServer`. Read tools run at once. A write tool checks permissions immediately (the caller must be a participant, and the target must be in a valid state), then stores a pending row in `tool_requests`. A person approves or rejects it on the Agent requests page (`/tool-requests` REST). Then the write runs through the normal ThreadService path, with the approver as the acting user for drafting and publishing, so the core's own rules apply: only the reporter or an admin can publish. No MCP tool approves anything, so an agent cannot approve its own writes. MCP elicitation was not used for approval, because the human at the MCP client is not necessarily the person entitled to approve.
+
+### D46. Identity and audit
+The server acts for one user, given by a Human API JWT in `HUMAN_API_MCP_TOKEN`. Every tool call, including refused ones, is written to the audit log as `mcp.<tool>` with its arguments and outcome. Decisions are logged as `mcp.request.executed|rejected`. MCP audit rows use the target `mcp`, kept apart from thread-targeted rows, which are versioned per thread.
+
+### D47. Separate process, shared database
+The stdio server is its own process sharing the backend database. It rebuilds the in-process retrieval index before each search, so it sees threads the web app created. Approved writes execute in the web app process, which owns the Jira adapter, the WebSocket broadcaster and the approval graph. Tested in process with the MCP `Client`, and end to end with `examples/mcp_demo.py` launching the stdio server as a subprocess.
