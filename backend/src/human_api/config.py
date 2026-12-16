@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     claude_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     extraction_max_attempts: int = 3
 
+    # "langgraph": intake and approval run as LangGraph graphs (approval is checkpointed
+    # to `checkpoint_path` and survives restarts); "loop": the plain Python loop.
+    orchestrator: Literal["loop", "langgraph"] = "langgraph"
+    checkpoint_path: str = "checkpoints.sqlite"
+
     seed_demo_threads: bool = True
     # "memory": in-process hybrid index; "pgvector": pgvector + PostgreSQL full-text search.
     retrieval_backend: Literal["memory", "pgvector"] = "memory"

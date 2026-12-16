@@ -24,3 +24,6 @@ Thumbs.db
 *.egg-info/
 *.tsbuildinfo
 *.db
+
+# LangGraph approval checkpoints
+checkpoints.sqlite*

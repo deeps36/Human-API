@@ -1,5 +1,7 @@
 """The chat loop end to end with the offline extractor."""
 
+import pytest
+
 from human_api.core.types import IssueType, ThreadStatus
 from human_api.core.workflow import ActionKind
 from human_api.extraction.extractor import HeuristicExtractor
@@ -7,8 +9,27 @@ from human_api.services.intake import IntakeService, is_confirmation
 from tests.conftest import ARJUN, LEE, MAYA, SAM
 
 
-def service(rules) -> IntakeService:
-    return IntakeService(rules, HeuristicExtractor())
+@pytest.fixture(params=["loop", "graph"])
+def kind(request) -> str:
+    return request.param
+
+
+ORCHESTRATOR = {"value": "loop"}
+
+
+@pytest.fixture(autouse=True)
+def _orchestrator(kind: str) -> None:
+    ORCHESTRATOR["value"] = kind
+
+
+def service(rules):
+    """Every test here runs twice: plain loop and LangGraph graph must agree."""
+    loop = IntakeService(rules, HeuristicExtractor())
+    if ORCHESTRATOR["value"] == "graph":
+        from human_api.orchestration.graph import GraphIntake
+
+        return GraphIntake(loop)
+    return loop
 
 
 def test_vague_message_starts_a_thread_and_asks_for_missing_fields(rules) -> None:

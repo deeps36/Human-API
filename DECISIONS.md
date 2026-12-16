@@ -140,3 +140,17 @@ The late-joiner and duplicate summary lists the thread's stored facts, each with
 
 ### D38. Seeded past threads
 Fourteen invented past threads (10 published, 4 resolved) are seeded at startup (`HUMAN_API_SEED_DEMO_THREADS`), so duplicate detection has something to find in the demo. They go through the real core path: facts proposed, confirmed, drafted, approved and published.
+
+## Phase 5: LangGraph orchestration
+
+### D39. The graph routes, the core decides
+The intake graph (`orchestration/graph.py`) has the nodes confirm_check, extract, conflict_check, score_readiness, clarify, needs_info, request_confirmation and draft_ticket. Every conditional edge is a pure function of state: `score_readiness` calls the same `next_action` as the plain loop. No edge is chosen by a model. The nodes reuse IntakeService's steps, so the two orchestrators cannot drift. Every intake test and the HTTP demo flow run against both (`orchestrator=loop|langgraph`). Each run records a node trace (`last_trace`), so a test can check which path a message took.
+
+### D40. Live objects go through config, not state
+The Thread aggregate and the extraction outcome are passed in `config["configurable"]["turn"]`, not graph state, so nothing unserialisable is checkpointed. The intake graph has no checkpointer: the database is the source of truth for threads, and one run is one message.
+
+### D41. Approval is a durable interrupt
+Each draft starts an approval run that stops at `interrupt()` in `await_approval`. It is checkpointed with `SqliteSaver` to `HUMAN_API_CHECKPOINT_PATH`. Approve and reject resume it with `Command(resume=decision)`. A refused decision (the wrong person, an open conflict) records the error and loops back to waiting, and the API still returns 403 or 409. Tests restart the whole app on the same files and approve a draft created before the restart. Honest note: the thread's DRAFTED state was already durable in the database. What the graph adds is an explicit, inspectable record of "waiting for a human" per draft, and one place for later steps such as escalation timers.
+
+### D42. Duplicate detection stays a service hook
+Duplicate checks run as a ThreadService `after_change` hook, not a graph node, because they must also run after non-message changes (assign, resolve). Putting them in the intake graph would cover only messages.

@@ -1,5 +1,6 @@
 """REST API end to end on in-memory SQLite with the offline extractor."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from human_api.config import Settings
@@ -7,9 +8,13 @@ from human_api.extraction.extractor import HeuristicExtractor
 from human_api.main import create_app
 
 
-def make_client(*, seed_threads: bool = False) -> TestClient:
+def make_client(*, seed_threads: bool = False, orchestrator: str = "langgraph") -> TestClient:
     settings = Settings(
-        database_url="sqlite://", llm_provider="heuristic", seed_demo_threads=seed_threads
+        database_url="sqlite://",
+        llm_provider="heuristic",
+        seed_demo_threads=seed_threads,
+        orchestrator=orchestrator,
+        checkpoint_path=":memory:",
     )
     return TestClient(create_app(settings, extractor=HeuristicExtractor()))
 
@@ -31,8 +36,9 @@ def test_users_are_seeded() -> None:
     assert {"maya", "arjun", "lee", "sam", "ada"} <= ids
 
 
-def test_full_demo_flow_over_http() -> None:
-    client = make_client()
+@pytest.mark.parametrize("orchestrator", ["langgraph", "loop"])
+def test_full_demo_flow_over_http(orchestrator: str) -> None:
+    client = make_client(orchestrator=orchestrator)
     maya, arjun, lee = login(client, "maya"), login(client, "arjun"), login(client, "lee")
 
     created = client.post("/threads", json={"text": "payments-api is failing"}, headers=maya)
@@ -134,7 +140,6 @@ def test_websocket_receives_updates() -> None:
 
 
 def test_websocket_rejects_a_bad_token() -> None:
-    import pytest
     from starlette.websockets import WebSocketDisconnect
 
     with (

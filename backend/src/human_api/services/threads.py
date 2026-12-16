@@ -53,6 +53,8 @@ class ThreadService:
         self.gateway = gateway
         self.events = events or NullSink()
         self.duplicates = duplicates
+        # Set when orchestration runs on LangGraph: approvals become durable graph runs.
+        self.approvals: Any = None
         self._locks: dict[str, threading.Lock] = {}
         self._locks_guard = threading.Lock()
         # Hooks for later phases (duplicate detection, indexing) run after each change.
@@ -106,8 +108,30 @@ class ThreadService:
             bot = self.intake.advance(thread)
             self._finish(session, thread, bot)
             view = self._detail(session, thread, actor_id)
+        self._start_approval(thread)
         self.events.publish({"type": "thread.updated", "thread_id": thread_id})
         return view
+
+    def _start_approval(self, thread: Thread) -> None:
+        draft = thread.current_draft
+        if self.approvals is not None and draft is not None and draft.status.value == "draft":
+            self.approvals.start(thread.id, draft.id)
+
+    def apply_decision(self, thread_id: str, draft_id: str, decision: dict[str, str]) -> None:
+        """Called by the approval graph once a human decides."""
+        actor_id = decision["by"]
+        if decision["action"] == "approve":
+
+            def approve(thread: Thread, session: Session) -> None:
+                thread.approve_draft(draft_id, actor_id)
+                thread.publish(draft_id, self.gateway)
+
+            self._change(thread_id, actor_id, approve)
+        else:
+            reason = decision.get("reason", "")
+            self._change(
+                thread_id, actor_id, lambda t, s: t.reject_draft(draft_id, actor_id, reason)
+            )
 
     def _detail(self, session: Session, thread: Thread, viewer_id: str | None) -> dict[str, Any]:
         return thread_detail_view(thread, repo.list_messages(session, thread.id), viewer_id)
@@ -151,6 +175,7 @@ class ThreadService:
             )
             self._finish(session, thread, list(result.bot_messages))
             view = self._detail(session, thread, reporter_id)
+        self._start_approval(thread)
         self.events.publish({"type": "thread.created", "thread_id": thread_id})
         return view
 
@@ -169,6 +194,7 @@ class ThreadService:
             result = self.intake.handle_message(thread, author_id, message_id, text)
             self._finish(session, thread, list(result.bot_messages))
             view = self._detail(session, thread, author_id)
+        self._start_approval(thread)
         self.events.publish({"type": "thread.updated", "thread_id": thread_id})
         return view
 
@@ -221,6 +247,10 @@ class ThreadService:
     def approve_and_publish(self, thread_id: str, actor_id: str, draft_id: str) -> dict:
         """Approval is the human gate; publishing follows it immediately."""
 
+        if self.approvals is not None:
+            self.approvals.decide(thread_id, draft_id, {"action": "approve", "by": actor_id})
+            return self.get(thread_id, actor_id)
+
         def change(thread: Thread, session: Session) -> None:
             thread.approve_draft(draft_id, actor_id)
             thread.publish(draft_id, self.gateway)
@@ -230,6 +260,10 @@ class ThreadService:
     def reject_draft(
         self, thread_id: str, actor_id: str, draft_id: str, reason: str
     ) -> dict[str, Any]:
+        if self.approvals is not None:
+            decision = {"action": "reject", "by": actor_id, "reason": reason}
+            self.approvals.decide(thread_id, draft_id, decision)
+            return self.get(thread_id, actor_id)
         return self._change(
             thread_id, actor_id, lambda t, s: t.reject_draft(draft_id, actor_id, reason)
         )

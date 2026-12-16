@@ -80,7 +80,11 @@ def create_app(
     rules = load_rules()
     broadcaster = Broadcaster()
     jira = InMemoryJira()
-    intake = IntakeService(rules, extractor or build_extractor(settings))
+    intake: Any = IntakeService(rules, extractor or build_extractor(settings))
+    if settings.orchestrator == "langgraph":
+        from human_api.orchestration.graph import GraphIntake
+
+        intake = GraphIntake(intake)
     if settings.retrieval_backend == "pgvector":
         from human_api.retrieval.pg import PgVectorIndex
 
@@ -90,6 +94,10 @@ def create_app(
     thresholds = Thresholds(settings.duplicate_strong, settings.duplicate_possible)
     duplicates = DuplicateService(index, DuplicateDetector(index, thresholds))
     threads = ThreadService(session_factory, rules, intake, jira, broadcaster, duplicates)
+    if settings.orchestrator == "langgraph":
+        from human_api.orchestration.graph import ApprovalWorkflow
+
+        threads.approvals = ApprovalWorkflow(settings.checkpoint_path, threads.apply_decision)
 
     if seed:
         with session_factory.begin() as session:
@@ -102,6 +110,8 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         broadcaster.bind(asyncio.get_running_loop())
         yield
+        if threads.approvals is not None:
+            threads.approvals.close()
 
     app = FastAPI(title="Human API", version="0.3.0", lifespan=lifespan)
     app.state.settings = settings
