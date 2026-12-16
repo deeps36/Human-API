@@ -114,3 +114,29 @@ Approving a draft is the human gate, and publishing to the ticket gateway follow
 
 ### D30. Anyone can join a thread by posting
 Posting adds the author as a participant. Their facts are proposals like anyone else's (D5), so joining grants no authority. Only reporter, assignee and admin can confirm, resolve or approve.
+
+## Phase 4: duplicate detection and retrieval
+
+### D31. Three signals, one explainable score
+`score = 0.5 semantic + 0.2 keyword + 0.3 fields`. Semantic is embedding cosine. Keyword is the share of the new report's terms found in the candidate. Fields means the same service (identity tokens, ignoring generic words like "api") and the same environment, counted only when both threads state them. Without comparable fields the weights renormalize, and different issue types are penalized (x0.7). Every suggestion carries its three signals, so a reviewer can see why it fired.
+
+### D32. Rank by fusion, decide by score
+Retrieval ranks candidates by reciprocal rank fusion of BM25 and cosine (robust to different score scales). The duplicate decision uses the absolute combined score against two thresholds: `strong` (firm wording) and `possible` (offered). Below `possible` the report is new. The reporter always confirms before the thread is redirected. The thresholds are configuration and are tuned on the golden set's tuning split (Phase 7).
+
+### D33. A local, deterministic embedder by default
+`HashingEmbedder` hashes stemmed words, word bigrams and character trigrams into 512 dimensions. It is free, offline and reproducible, so CI and evaluation runs are stable. It is weaker on synonyms than a learned model, and the published duplicate metrics say so. A hosted embedding model is one class with the same `embed` method.
+
+### D34. Two index backends with one interface
+`HybridIndex` (in-process BM25 plus cosine) is the default and is rebuilt from the database at startup. `PgVectorIndex` stores vectors in a pgvector column and uses a generated `tsvector` for full-text search, with the same fusion done in SQL. Select it with `HUMAN_API_RETRIEVAL_BACKEND=pgvector`. Its test runs only when `HUMAN_API_TEST_PG_URL` is set. It has not been run in this environment (no Docker daemon was available), and that is stated rather than hidden.
+
+### D35. Duplicates are checked while clarifying, once per candidate
+The check runs after every change while the thread is pre-draft and not yet a duplicate, so a report that becomes clearer can match later. Each candidate is suggested at most once (`duplicates_seen`), and dismissing keeps them out.
+
+### D36. Confirming a duplicate closes the report, it does not merge it
+The duplicate thread moves to `duplicate`, refuses new facts (409, "post there instead"), and gets a cited summary of the canonical thread. The reporter joins the canonical thread, which gets a note. No ticket is created. Facts are not merged automatically, because merging would bypass the agreement rules. The reporter adds anything new in the canonical thread, where normal conflict detection applies.
+
+### D37. Summaries are extractive, so they are always grounded
+The late-joiner and duplicate summary lists the thread's stored facts, each with the message it came from and that message's text as the citation. Nothing is generated, so nothing can be invented. An LLM-written prose summary could be layered on later, with its citations checked the same way as D16.
+
+### D38. Seeded past threads
+Fourteen invented past threads (10 published, 4 resolved) are seeded at startup (`HUMAN_API_SEED_DEMO_THREADS`), so duplicate detection has something to find in the demo. They go through the real core path: facts proposed, confirmed, drafted, approved and published.

@@ -19,6 +19,7 @@ from human_api.core.readiness import ReadinessRules
 from human_api.core.thread import Thread, TicketGateway
 from human_api.core.types import IssueType
 from human_api.db import repository as repo
+from human_api.services.duplicates import DuplicateService, cited_summary
 from human_api.services.intake import BotMessage, IntakeService
 from human_api.services.serialize import thread_detail_view, thread_summary_view
 
@@ -44,17 +45,20 @@ class ThreadService:
         intake: IntakeService,
         gateway: TicketGateway,
         events: EventSink | None = None,
+        duplicates: DuplicateService | None = None,
     ) -> None:
         self.session_factory = session_factory
         self.rules = rules
         self.intake = intake
         self.gateway = gateway
         self.events = events or NullSink()
+        self.duplicates = duplicates
         self._locks: dict[str, threading.Lock] = {}
         self._locks_guard = threading.Lock()
         # Hooks for later phases (duplicate detection, indexing) run after each change.
         self.after_change: list[Callable[[Session, Thread, list[BotMessage]], None]] = []
-        self.on_new_thread: list[Callable[[Session, Thread], list[BotMessage]]] = []
+        if duplicates is not None:
+            self.after_change.append(duplicates.after_change)
 
     # ----- plumbing ----------------------------------------------------------
 
@@ -145,10 +149,7 @@ class ThreadService:
                 author_id=reporter_id,
                 body=text,
             )
-            bot = list(result.bot_messages)
-            for hook in self.on_new_thread:
-                bot = hook(session, thread) + bot
-            self._finish(session, thread, bot)
+            self._finish(session, thread, list(result.bot_messages))
             view = self._detail(session, thread, reporter_id)
         self.events.publish({"type": "thread.created", "thread_id": thread_id})
         return view
@@ -232,3 +233,55 @@ class ThreadService:
         return self._change(
             thread_id, actor_id, lambda t, s: t.reject_draft(draft_id, actor_id, reason)
         )
+
+    # ----- duplicates ----------------------------------------------------------
+
+    def summary(self, thread_id: str) -> dict[str, Any]:
+        with self._session() as session:
+            thread = repo.load_thread(session, thread_id, self.rules)
+            return cited_summary(thread, repo.list_messages(session, thread_id))
+
+    def confirm_duplicate(self, thread_id: str, actor_id: str, canonical_id: str) -> dict:
+        """Redirect the reporter to the canonical thread. No new ticket is created."""
+        first, second = sorted([thread_id, canonical_id])
+        with self._lock(first), self._lock(second), self._session() as session:
+            thread = repo.load_thread(session, thread_id, self.rules)
+            canonical = repo.load_thread(session, canonical_id, self.rules)
+            if canonical.canonical_thread_id:
+                raise ValueError(f"{canonical_id} is itself a duplicate; pick its canonical thread")
+            thread.mark_duplicate(canonical_id, actor_id)
+            summary = cited_summary(canonical, repo.list_messages(session, canonical_id))
+            self._post_bot(
+                session,
+                thread_id,
+                [
+                    BotMessage(
+                        "duplicate_summary",
+                        summary["text"],
+                        {"canonical_thread_id": canonical_id, "citations": summary["citations"]},
+                    )
+                ],
+            )
+            reporter = thread.users[thread.reporter_id]
+            if reporter.id not in canonical.users:
+                canonical.add_participant(reporter)
+            self._post_bot(
+                session,
+                canonical_id,
+                [
+                    BotMessage(
+                        "info",
+                        f"{reporter.name} reported the same issue in {thread_id}.",
+                        {"duplicate_thread_id": thread_id},
+                    )
+                ],
+            )
+            repo.save_thread(session, canonical)
+            self._finish(session, thread, [])
+            view = self._detail(session, thread, actor_id)
+        self.events.publish({"type": "thread.updated", "thread_id": thread_id})
+        self.events.publish({"type": "thread.updated", "thread_id": canonical_id})
+        return view
+
+    def dismiss_duplicate(self, thread_id: str, actor_id: str) -> dict[str, Any]:
+        return self._change(thread_id, actor_id, lambda t, s: t.dismiss_duplicates(actor_id))

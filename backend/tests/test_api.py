@@ -7,8 +7,10 @@ from human_api.extraction.extractor import HeuristicExtractor
 from human_api.main import create_app
 
 
-def make_client() -> TestClient:
-    settings = Settings(database_url="sqlite://", llm_provider="heuristic")
+def make_client(*, seed_threads: bool = False) -> TestClient:
+    settings = Settings(
+        database_url="sqlite://", llm_provider="heuristic", seed_demo_threads=seed_threads
+    )
     return TestClient(create_app(settings, extractor=HeuristicExtractor()))
 
 

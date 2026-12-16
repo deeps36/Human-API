@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     claude_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     extraction_max_attempts: int = 3
 
+    seed_demo_threads: bool = True
+    # "memory": in-process hybrid index; "pgvector": pgvector + PostgreSQL full-text search.
+    retrieval_backend: Literal["memory", "pgvector"] = "memory"
+    duplicate_strong: float = 0.55
+    duplicate_possible: float = 0.40
+
     jwt_secret: str = "dev-only-change-me-in-production-0123456789"
     jwt_ttl_minutes: int = 12 * 60
 

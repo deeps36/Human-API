@@ -120,6 +120,7 @@ def save_thread(session: Session, thread: Thread) -> None:
             clarification_rounds=thread.clarification_rounds,
             awaiting_answer=thread.awaiting_answer,
             pending_summary=thread.pending_summary,
+            duplicates_seen=list(thread.duplicates_seen),
         )
     )
     session.flush()
@@ -324,6 +325,7 @@ def load_thread(session: Session, thread_id: str, rules: ReadinessRules) -> Thre
         audit=audit,
         title=row.title,
         canonical_thread_id=row.canonical_thread_id,
+        duplicates_seen=list(row.duplicates_seen or []),
     )
 
 

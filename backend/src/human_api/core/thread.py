@@ -74,6 +74,8 @@ class Thread:
         self.audit: list[AuditEvent] = []
         self.title = ""
         self.canonical_thread_id: str | None = None
+        # Threads already suggested as duplicates, so each is suggested only once.
+        self.duplicates_seen: list[str] = []
         self._clock = clock
         self._log(reporter.id, "thread.created", {"issue_type": issue_type.value})
 
@@ -96,6 +98,7 @@ class Thread:
         audit: list[AuditEvent],
         title: str = "",
         canonical_thread_id: str | None = None,
+        duplicates_seen: list[str] | None = None,
         max_clarification_rounds: int = DEFAULT_MAX_CLARIFICATION_ROUNDS,
         clock: Callable[[], datetime] = utcnow,
     ) -> Thread:
@@ -117,6 +120,7 @@ class Thread:
         thread.audit = audit
         thread.title = title
         thread.canonical_thread_id = canonical_thread_id
+        thread.duplicates_seen = list(duplicates_seen or [])
         thread._clock = clock
         return thread
 
@@ -158,6 +162,7 @@ class Thread:
     ) -> ProposalOutcome:
         actor = self.actor(by)
         self._require_not_published()
+        self._require_not_duplicate()
         outcome = self.ledger.propose(field, value, actor, source_message_id)
         self.awaiting_answer = False
         details: dict[str, Any] = {"field": field, "value": value, "result": outcome.result.value}
@@ -266,6 +271,41 @@ class Thread:
         self._set_status(ThreadStatus.CLARIFYING, by)
         self._log(by, "clarification.reopened", {})
         self._refresh_status()
+
+    # ----- duplicates ------------------------------------------------------
+
+    def note_duplicates_suggested(
+        self, thread_ids: Iterable[str], scores: Mapping[str, float]
+    ) -> None:
+        new = [t for t in thread_ids if t not in self.duplicates_seen]
+        self.duplicates_seen.extend(new)
+        self._log(SYSTEM, "duplicate.suggested", {"candidates": {t: scores[t] for t in new}})
+
+    def mark_duplicate(self, canonical_thread_id: str, by: str) -> None:
+        """The reporter (or an admin) confirms this report duplicates an existing thread."""
+        actor = self.actor(by)
+        if not (actor.is_reporter or actor.is_admin):
+            raise PermissionDenied("only the reporter or an admin can confirm a duplicate")
+        if canonical_thread_id == self.id:
+            raise ValueError("a thread cannot duplicate itself")
+        self._require_status(*PRE_DRAFT_STATUSES)
+        self.canonical_thread_id = canonical_thread_id
+        self.pending_summary = None
+        self.awaiting_answer = False
+        self._set_status(ThreadStatus.DUPLICATE, by)
+        self._log(by, "duplicate.confirmed", {"canonical_thread": canonical_thread_id})
+
+    def dismiss_duplicates(self, by: str) -> None:
+        actor = self.actor(by)
+        if not (actor.is_reporter or actor.is_admin):
+            raise PermissionDenied("only the reporter or an admin can dismiss a duplicate")
+        self._log(by, "duplicate.dismissed", {"candidates": list(self.duplicates_seen)})
+
+    def mark_resolved(self, by: str) -> None:
+        if not self.actor(by).is_authority:
+            raise PermissionDenied("only the reporter, assignee or an admin can resolve")
+        self._require_status(ThreadStatus.PUBLISHED)
+        self._set_status(ThreadStatus.RESOLVED, by)
 
     # ----- drafts ----------------------------------------------------------
 
@@ -382,8 +422,14 @@ class Thread:
             raise InvalidTransition(f"thread is {self.status.value}; needs one of: {names}")
 
     def _require_not_published(self) -> None:
-        if self.status is ThreadStatus.PUBLISHED:
+        if self.status in (ThreadStatus.PUBLISHED, ThreadStatus.RESOLVED):
             raise InvalidTransition("thread is already published")
+
+    def _require_not_duplicate(self) -> None:
+        if self.status is ThreadStatus.DUPLICATE:
+            raise InvalidTransition(
+                f"thread is a duplicate of {self.canonical_thread_id}; post there instead"
+            )
 
     def _require_no_conflicts(self, what: str) -> None:
         if self.ledger.has_open_conflicts:

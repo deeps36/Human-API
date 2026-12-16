@@ -22,7 +22,11 @@ from human_api.db import repository as repo
 from human_api.db.session import create_schema, make_engine, make_session_factory
 from human_api.extraction.extractor import Extractor
 from human_api.extraction.factory import build_extractor
-from human_api.seed import seed_users
+from human_api.retrieval.duplicates import DuplicateDetector, Thresholds
+from human_api.retrieval.embed import HashingEmbedder
+from human_api.retrieval.index import HybridIndex
+from human_api.seed import seed_demo_threads, seed_users
+from human_api.services.duplicates import DuplicateService
 from human_api.services.intake import IntakeService
 from human_api.services.serialize import user_view
 from human_api.services.threads import ThreadService
@@ -55,6 +59,10 @@ class DraftEditBody(BaseModel):
     labels: list[str] | None = None
 
 
+class CanonicalBody(BaseModel):
+    canonical_thread_id: str
+
+
 class RejectBody(BaseModel):
     reason: str = ""
 
@@ -73,11 +81,22 @@ def create_app(
     broadcaster = Broadcaster()
     jira = InMemoryJira()
     intake = IntakeService(rules, extractor or build_extractor(settings))
-    threads = ThreadService(session_factory, rules, intake, jira, broadcaster)
+    if settings.retrieval_backend == "pgvector":
+        from human_api.retrieval.pg import PgVectorIndex
+
+        index = PgVectorIndex(engine, HashingEmbedder())
+    else:
+        index = HybridIndex(HashingEmbedder())
+    thresholds = Thresholds(settings.duplicate_strong, settings.duplicate_possible)
+    duplicates = DuplicateService(index, DuplicateDetector(index, thresholds))
+    threads = ThreadService(session_factory, rules, intake, jira, broadcaster, duplicates)
 
     if seed:
         with session_factory.begin() as session:
             seed_users(session)
+            if settings.seed_demo_threads:
+                seed_demo_threads(session, rules, jira)
+    duplicates.rebuild(session_factory, rules)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -222,6 +241,24 @@ def create_app(
     @app.post("/threads/{thread_id}/drafts/{draft_id}/reject")
     def reject(thread_id: str, draft_id: str, body: RejectBody, user_id: Me) -> dict:
         return threads.reject_draft(thread_id, user_id, draft_id, body.reason)
+
+    @app.get("/threads/{thread_id}/summary")
+    def thread_summary(thread_id: str, _: Me) -> dict[str, Any]:
+        return threads.summary(thread_id)
+
+    @app.get("/threads/{thread_id}/duplicates")
+    def duplicate_candidates(thread_id: str, _: Me) -> list[dict[str, Any]]:
+        with session_factory() as session:
+            thread = repo.load_thread(session, thread_id, rules)
+            return [c.as_dict() for c in duplicates.candidates(session, thread)]
+
+    @app.post("/threads/{thread_id}/duplicate/confirm")
+    def confirm_duplicate(thread_id: str, body: CanonicalBody, user_id: Me) -> dict[str, Any]:
+        return threads.confirm_duplicate(thread_id, user_id, body.canonical_thread_id)
+
+    @app.post("/threads/{thread_id}/duplicate/dismiss")
+    def dismiss_duplicate(thread_id: str, user_id: Me) -> dict[str, Any]:
+        return threads.dismiss_duplicate(thread_id, user_id)
 
     @app.get("/audit")
     def audit(_: Me, limit: int = 200) -> list[dict[str, Any]]:

@@ -1,0 +1,196 @@
+[
+  {
+    "id": "seed-01",
+    "title": "Card payments failing with 502 in production",
+    "status": "open",
+    "issue_type": "production_incident",
+    "text": "payments-api is returning 502 errors in production since 9am. All card checkouts fail for customers. Payments team is investigating.",
+    "facts": {
+      "service": "payments-api",
+      "environment": "production",
+      "since_when": "since 9am",
+      "user_impact": "all card checkouts fail",
+      "owner": "payments team",
+      "error_message": "502 errors"
+    }
+  },
+  {
+    "id": "seed-02",
+    "title": "Promo codes not applied at checkout in staging",
+    "status": "open",
+    "issue_type": "bug_report",
+    "text": "In staging, entering a valid promo code at checkout shows 'Code applied' but the total does not change. Steps: add any item, go to checkout, enter SAVE10, click Apply. Expected the total to drop by 10%, but it stays the same.",
+    "facts": {
+      "service_or_feature": "checkout",
+      "environment": "staging",
+      "steps_to_reproduce": "add any item, go to checkout, enter SAVE10, click Apply",
+      "expected": "the total to drop by 10%",
+      "actual": "it stays the same"
+    }
+  },
+  {
+    "id": "seed-03",
+    "title": "Login timeouts on auth-service in production",
+    "status": "open",
+    "issue_type": "production_incident",
+    "text": "auth-service login requests are timing out in production since 07:30. Roughly a third of users cannot sign in. Identity team owns it.",
+    "facts": {
+      "service": "auth-service",
+      "environment": "production",
+      "since_when": "since 07:30",
+      "user_impact": "roughly a third of users cannot sign in",
+      "owner": "identity team"
+    }
+  },
+  {
+    "id": "seed-04",
+    "title": "search-api returns deleted products after reindex",
+    "status": "open",
+    "issue_type": "bug_report",
+    "text": "On production, search-api keeps returning products that were deleted yesterday. Steps: delete a product in admin, wait for reindex, search its name. Expected no results, actual the deleted product still appears.",
+    "facts": {
+      "service_or_feature": "search-api",
+      "environment": "production",
+      "steps_to_reproduce": "delete a product in admin, wait for reindex, search its name",
+      "expected": "no results",
+      "actual": "the deleted product still appears"
+    }
+  },
+  {
+    "id": "seed-05",
+    "title": "Push notifications delayed by hours",
+    "status": "open",
+    "issue_type": "production_incident",
+    "text": "Push notifications in production are arriving 2-3 hours late since Monday. Users miss order-shipped alerts. Messaging team owns notifications.",
+    "facts": {
+      "service": "notifications",
+      "environment": "production",
+      "since_when": "since Monday",
+      "user_impact": "users miss order-shipped alerts",
+      "owner": "messaging team"
+    }
+  },
+  {
+    "id": "seed-06",
+    "title": "Invoice PDFs missing VAT line",
+    "status": "open",
+    "issue_type": "bug_report",
+    "text": "billing generates invoice PDFs without the VAT line in production. Steps: place an order with a UK address, download the invoice PDF. Expected a VAT line, actual only the subtotal and total.",
+    "facts": {
+      "service_or_feature": "billing invoice PDFs",
+      "environment": "production",
+      "steps_to_reproduce": "place an order with a UK address, download the invoice PDF",
+      "expected": "a VAT line",
+      "actual": "only the subtotal and total"
+    }
+  },
+  {
+    "id": "seed-07",
+    "title": "New orders stuck in processing",
+    "status": "open",
+    "issue_type": "production_incident",
+    "text": "orders service in production: new orders have been stuck in 'processing' since 11:00. Customers are charged but get no confirmation. Fulfilment team is the owner.",
+    "facts": {
+      "service": "orders service",
+      "environment": "production",
+      "since_when": "since 11:00",
+      "user_impact": "customers are charged but get no confirmation",
+      "owner": "fulfilment team"
+    }
+  },
+  {
+    "id": "seed-08",
+    "title": "Android app crashes on launch after 4.2 update",
+    "status": "open",
+    "issue_type": "bug_report",
+    "text": "The mobile app crashes on launch on Android 14 after updating to version 4.2 (production build). Steps: install 4.2 on an Android 14 device, open the app. Expected the home screen, actual it closes immediately.",
+    "facts": {
+      "service_or_feature": "mobile app",
+      "environment": "production",
+      "steps_to_reproduce": "install 4.2 on an Android 14 device, open the app",
+      "expected": "the home screen",
+      "actual": "it closes immediately"
+    }
+  },
+  {
+    "id": "seed-09",
+    "title": "Bulk export users from admin dashboard",
+    "status": "open",
+    "issue_type": "feature_request",
+    "text": "Support leads have to export users one page at a time from the admin dashboard, which takes hours. This would help support leads. Desired outcome: a bulk CSV export of all filtered users.",
+    "facts": {
+      "problem_statement": "export users one page at a time from the admin dashboard, which takes hours",
+      "who_it_helps": "support leads",
+      "desired_outcome": "a bulk CSV export of all filtered users"
+    }
+  },
+  {
+    "id": "seed-10",
+    "title": "Quiet hours for notifications",
+    "status": "open",
+    "issue_type": "feature_request",
+    "text": "Users get promotional notifications at night and complain. It would help all mobile users. Desired outcome: a quiet hours setting that holds non-urgent notifications overnight.",
+    "facts": {
+      "problem_statement": "users get promotional notifications at night and complain",
+      "who_it_helps": "all mobile users",
+      "desired_outcome": "a quiet hours setting that holds non-urgent notifications overnight"
+    }
+  },
+  {
+    "id": "seed-11",
+    "title": "Refunds double-processed by payments-api",
+    "status": "resolved",
+    "issue_type": "production_incident",
+    "text": "payments-api processed some refunds twice in production since last night's deploy. About 40 customers were refunded double. Payments team owns it.",
+    "facts": {
+      "service": "payments-api",
+      "environment": "production",
+      "since_when": "since last night's deploy",
+      "user_impact": "about 40 customers were refunded double",
+      "owner": "payments team"
+    }
+  },
+  {
+    "id": "seed-12",
+    "title": "Password reset emails not sent in staging",
+    "status": "resolved",
+    "issue_type": "bug_report",
+    "text": "In staging, password reset emails are never sent. Steps: click 'Forgot password', enter a registered email, submit. Expected an email within a minute, actual nothing arrives.",
+    "facts": {
+      "service_or_feature": "password reset",
+      "environment": "staging",
+      "steps_to_reproduce": "click 'Forgot password', enter a registered email, submit",
+      "expected": "an email within a minute",
+      "actual": "nothing arrives"
+    }
+  },
+  {
+    "id": "seed-13",
+    "title": "search-api down with 503s",
+    "status": "resolved",
+    "issue_type": "production_incident",
+    "text": "search-api is returning 503 for every query in production since 16:00. Customers cannot search the catalogue. Search team owns it.",
+    "facts": {
+      "service": "search-api",
+      "environment": "production",
+      "since_when": "since 16:00",
+      "user_impact": "customers cannot search the catalogue",
+      "owner": "search team",
+      "error_message": "503"
+    }
+  },
+  {
+    "id": "seed-14",
+    "title": "Address autocomplete missing at checkout in uat",
+    "status": "resolved",
+    "issue_type": "bug_report",
+    "text": "In uat, the address autocomplete at checkout does not show suggestions. Steps: go to checkout, type '12 Maple' in the address field. Expected suggestions, actual an empty dropdown.",
+    "facts": {
+      "service_or_feature": "address autocomplete at checkout",
+      "environment": "uat",
+      "steps_to_reproduce": "go to checkout, type '12 Maple' in the address field",
+      "expected": "suggestions",
+      "actual": "an empty dropdown"
+    }
+  }
+]
