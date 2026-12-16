@@ -1,0 +1,84 @@
+# Readiness rules per issue type.
+# score = sum(weight of present and valid fields) / sum(all weights)
+# A thread is ready to draft when every required field is present, valid and agreed,
+# and score >= threshold. Required weights are set so that all required fields alone
+# clear the threshold; optional fields add detail but never block.
+threshold: 0.85
+
+issue_types:
+  production_incident:
+    fields:
+      service:
+        weight: 2
+        description: Which service or system is affected
+      environment:
+        weight: 2
+        allowed: [production, staging, uat, qa, development, local]
+        description: Where it happens
+      since_when:
+        weight: 1.5
+        description: When it started
+      user_impact:
+        weight: 2
+        min_length: 5
+        description: Who is affected and how badly
+      owner:
+        weight: 1.5
+        description: Assignee or owning team
+      error_message:
+        weight: 0.5
+        required: false
+        description: Exact error text, if any
+      steps_to_reproduce:
+        weight: 0.5
+        required: false
+        description: How to trigger it
+
+  bug_report:
+    fields:
+      service_or_feature:
+        weight: 2
+        description: Which service or feature is broken
+      environment:
+        weight: 1.5
+        allowed: [production, staging, uat, qa, development, local]
+        description: Where it happens
+      steps_to_reproduce:
+        weight: 2
+        min_length: 10
+        description: How to trigger it
+      expected:
+        weight: 1.5
+        description: What should happen
+      actual:
+        weight: 1.5
+        description: What happens instead
+      error_message:
+        weight: 0.5
+        required: false
+        description: Exact error text, if any
+      frequency:
+        weight: 0.5
+        required: false
+        description: Always, sometimes, once
+
+  feature_request:
+    fields:
+      problem_statement:
+        weight: 3
+        min_length: 10
+        description: The problem this solves
+      who_it_helps:
+        weight: 2
+        description: Which users benefit
+      desired_outcome:
+        weight: 2
+        description: What success looks like
+      examples:
+        weight: 0.5
+        required: false
+        description: Examples or references
+      priority_reason:
+        weight: 0.5
+        required: false
+        description: Why it matters now

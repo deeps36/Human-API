@@ -69,6 +69,22 @@ Explicitly out of scope for the MVP: on-call paging, status pages, IT helpdesk a
 ## Readiness rules, starting point
 Production incident requires: service, environment, since when, user impact, assignee or owning team. Bug report requires: service or feature, environment, steps to reproduce, expected, actual. Feature request requires: problem statement, who it helps, desired outcome. Each field has a weight. The score is the weighted fraction present and valid, with invalid values scoring zero and being named as invalid, not just missing. Threshold to draft: 0.85 with all required fields present. These rules live in configuration, are unit tested, and the UI shows exactly which fields are missing and why the score is what it is.
 
+## Agreement rules (decided)
+- A first mention of a value is only proposed, never agreed on its own.
+- A value becomes agreed when:
+  - the reporter confirms it, with fields confirmed in one batch summary, not one by one; or
+  - the assignee or an admin confirms it; or
+  - a second distinct participant independently states the same normalized value. The same person repeating themselves does not count as corroboration.
+- The reporter correcting their own proposed value before agreement is an edit that writes a new version, not a conflict.
+- A different value from another participant, before or after agreement, creates a conflict, blocks drafting, and is resolved by the reporter, assignee, or admin.
+
+## Clarification limit (decided)
+- After three clarification rounds with required fields still missing, stop asking, move the thread to a `needs_info` state, post one summary naming the missing fields, and notify the reporter and assignee.
+- Do not draft a ticket automatically and do not discard the thread.
+- Late answers are accepted at any time and readiness is recomputed, so a completed thread proceeds normally.
+- A reporter, assignee, or admin may explicitly choose "draft anyway", creating a draft clearly flagged incomplete with the missing fields listed. Publishing still needs normal approval.
+- The clarification counter resets only when a human explicitly reopens clarification.
+
 ## Duplicate detection
 Two signals combined: embedding similarity between the new report and open or recently resolved canonical threads, and structured field overlap (same service, same environment, overlapping time window). Above a high threshold, suggest the duplicate strongly. In a middle band, ask the reporter to confirm. Below it, treat as new. The reporter always confirms before being redirected. Thresholds are tuned on the golden dataset, and precision and recall are reported, not guessed.
 

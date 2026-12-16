@@ -1,0 +1,67 @@
+# Decisions
+
+Every design choice and its reason. Rewrite any entry you could not defend in an interview in your own words.
+
+## Phase 0 and 1
+
+### D1. Monorepo: `backend/` and `frontend/`
+One repo, one CI workflow, one `docker compose up`. The backend is a Python package (`human_api`) under `backend/src`, so tests import the installed package rather than relative paths.
+
+### D2. The deterministic core has no I/O
+`human_api.core` imports no database, web or LLM code. Everything is plain Python objects and pure functions, so every rule is unit tested in milliseconds without Postgres. The SQLAlchemy schema exists (`human_api.db.models`) but mapping between the core and the database arrives in Phase 3, when the API needs it.
+
+### D3. "The model proposes, code disposes"
+In Phase 2 the LLM will only call `Thread.propose_fact(...)`, the same entry point a human uses. It can never confirm, resolve, draft or publish. Those need a human with the right role, and the code enforces it.
+
+### D4. Facts are versioned, never overwritten
+Each change appends a `FieldVersion` (value, normalized value, proposed or agreed, reason, who, source message, supporters). The current value is the latest version. History is how conflicts are explained and audited.
+
+### D5. Agreement rules (decided by the owner, see SPEC.md)
+Implemented in `core/facts.py`, one unit test per rule in `tests/test_agreement.py`.
+- First mention is only proposed.
+- Agreed when: the reporter confirms in a batch summary; or the assignee or an admin confirms; or a second distinct participant states the same normalized value.
+- The same person repeating themselves is not corroboration.
+- Different value from another participant, before or after agreement, is a conflict.
+
+Choices made while implementing, which the spec did not settle:
+- **Self-edits apply to any sole proposer, not only the reporter.** If Lee proposed "staging" and nobody else backed it, Lee changing it to "production" is an edit, not a conflict with himself. Once a second person supports a value, it is agreed, and changes become conflicts.
+- **After agreement, even the reporter's change is a conflict.** Agreed facts are never silently overwritten. The reporter can resolve their own conflict immediately, and the audit log shows it happened.
+- **The batch summary is a snapshot of field to version.** If a value changed after the summary was shown, confirming the summary skips that field ("changed since the summary was shown") instead of agreeing to something the reporter never saw.
+- **The reporter cannot confirm single fields.** That enforces "one batch summary, not one by one". The assignee and admins can confirm single fields, and can also confirm a batch.
+- **Corroboration keeps the original citation.** The source message of an agreed fact is where the value was first stated. The corroborating message is recorded in the audit log.
+- **Resolving a conflict resolves every open conflict on that field** and writes the chosen value as agreed. The resolver has seen all the competing values.
+- **Normalization** is lowercase, collapsed whitespace, trimmed punctuation, plus field aliases (`prod`, `prd`, `live` → `production`). "Since this morning" versus "since 9am" are not normalized to the same time yet. Phase 2 can parse times.
+
+### D6. Conflicts are a flag, not a thread status
+A thread can be clarifying and have a conflict at the same time, so one status field cannot hold both. Open conflicts block drafting, approval and publishing at any stage, and `next_action` puts resolving them first.
+
+### D7. Completeness and agreement are separate steps
+Readiness counts proposed values to decide if the report is complete, so the system stops asking once every field has an answer. Drafting additionally requires every required field to be agreed. Between the two sits `awaiting_confirmation`, where the reporter gets one batch summary. Statuses: `clarifying → awaiting_confirmation → ready → drafted → approved → published`, plus `needs_info`.
+
+### D8. Readiness threshold
+Score = weight of present and valid fields / total weight. Invalid values score zero and are named invalid with a reason. Ready requires all required fields present, valid and agreed, and score ≥ 0.85. Required weights are set so required fields alone reach the threshold (a test enforces this), so optional fields add detail but never block. The threshold only starts to matter if someone changes the weights. Rules live in `core/readiness_rules.yaml` and are validated on load.
+
+### D9. Clarification limit (decided by the owner, see SPEC.md)
+Implemented in `core/thread.py`, tests in `tests/test_clarification.py`. Choices made while implementing:
+- **The system waits for a reply before the next round.** After asking, `awaiting_answer` is set, so round 3 is not followed straight away by `needs_info` before anyone could answer. Any participant's reply clears it, even a reply with no usable facts. That still uses up the round.
+- The needs-info summary names invalid fields as well as missing ones.
+- **"Draft anyway" is only offered in `needs_info`.** Conflicts still block it, because a draft built on disputed facts would be wrong, not just incomplete.
+- Rejecting an incomplete draft returns the thread to `needs_info`, and rejecting a complete one returns it to `ready`. The clarification counter is untouched either way.
+
+### D10. Who approves
+Only the reporter or an admin approves, edits or rejects a draft (spec: "the reporter approves"). The assignee can draft anyway, but not approve their own ticket.
+
+### D11. `next_action` is a pure function
+`core/workflow.py` returns what should happen next from thread state alone: ask, wait, enter needs info, resolve conflicts, request confirmation, draft, await approval, publish. Edges are deterministic. In Phase 5, LangGraph wraps this function instead of re-implementing it, so Phase 1 is not thrown away.
+
+### D12. Priority suggestion is rule-based
+Production incident in production → P1, other incidents → P2, bug in production → P2, other bugs → P3, features → P4. Each has a stated reason. An LLM can suggest later, but the rule-based baseline is what evaluation compares against.
+
+### D13. Jira behind an interface
+`TicketGateway.create_issue(draft) -> key`. `adapters/jira_fake.py` is the in-memory version for demos and tests. The real Jira REST adapter implements the same method.
+
+### D14. Deferred tables
+`embeddings` waits for Phase 4 (needs the pgvector column type) and `eval_runs` / `eval_cases` for Phase 7. `issue_fields`, `conflicts` and `ticket_drafts` use integer primary keys, plus a per-thread `local_id` (`c1`, `d1`) that matches the core.
+
+### D15. Project name
+Kept as `human_api` for now. Open question: if "Human API" was a former employer's product name, rename before the repo is shared widely.
