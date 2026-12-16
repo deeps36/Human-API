@@ -7,4 +7,4 @@ RUN pip install --no-cache-dir -e ".[dev]"
 COPY tests ./tests
 
 EXPOSE 8000
-CMD ["uvicorn", "human_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "src"]
+CMD ["uvicorn", "--factory", "human_api.main:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "src"]

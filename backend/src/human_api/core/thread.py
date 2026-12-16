@@ -72,8 +72,53 @@ class Thread:
         self.ledger = FactLedger(clock)
         self.drafts: list[TicketDraft] = []
         self.audit: list[AuditEvent] = []
+        self.title = ""
+        self.canonical_thread_id: str | None = None
         self._clock = clock
         self._log(reporter.id, "thread.created", {"issue_type": issue_type.value})
+
+    @classmethod
+    def restore(
+        cls,
+        *,
+        thread_id: str,
+        issue_type: IssueType,
+        reporter_id: str,
+        assignee_id: str | None,
+        users: Iterable[User],
+        rules: ReadinessRules,
+        status: ThreadStatus,
+        clarification_rounds: int,
+        awaiting_answer: bool,
+        pending_summary: dict[str, int] | None,
+        ledger: FactLedger,
+        drafts: list[TicketDraft],
+        audit: list[AuditEvent],
+        title: str = "",
+        canonical_thread_id: str | None = None,
+        max_clarification_rounds: int = DEFAULT_MAX_CLARIFICATION_ROUNDS,
+        clock: Callable[[], datetime] = utcnow,
+    ) -> Thread:
+        """Rebuild a stored thread without re-running creation side effects."""
+        thread = cls.__new__(cls)
+        thread.id = thread_id
+        thread.issue_type = issue_type
+        thread.reporter_id = reporter_id
+        thread.assignee_id = assignee_id
+        thread.users = {u.id: u for u in users}
+        thread.rules = rules
+        thread.max_clarification_rounds = max_clarification_rounds
+        thread.clarification_rounds = clarification_rounds
+        thread.awaiting_answer = awaiting_answer
+        thread.pending_summary = pending_summary
+        thread.status = status
+        thread.ledger = ledger
+        thread.drafts = drafts
+        thread.audit = audit
+        thread.title = title
+        thread.canonical_thread_id = canonical_thread_id
+        thread._clock = clock
+        return thread
 
     # ----- people ----------------------------------------------------------
 

@@ -1,7 +1,7 @@
-"""Relational schema (SPEC.md, "Data model"). Mapping to and from the core arrives in Phase 3.
+"""Relational schema (SPEC.md, "Data model").
 
-Deferred on purpose: `embeddings` (Phase 4, needs pgvector) and `eval_runs` /
-`eval_cases` (Phase 7).
+Deferred on purpose: `eval_runs` / `eval_cases` (Phase 7). Embeddings live in their own
+module because the pgvector column type exists only on PostgreSQL.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ class ThreadRow(Base):
     __tablename__ = "threads"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    title: Mapped[str] = mapped_column(String(300))
+    title: Mapped[str] = mapped_column(String(300), default="")
     issue_type: Mapped[str] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(40), index=True)
     reporter_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
@@ -49,7 +49,18 @@ class ThreadRow(Base):
     canonical_thread_id: Mapped[str | None] = mapped_column(ForeignKey("threads.id"))
     clarification_rounds: Mapped[int] = mapped_column(Integer, default=0)
     awaiting_answer: Mapped[bool] = mapped_column(Boolean, default=False)
+    pending_summary: Mapped[dict[str, int] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class ThreadParticipantRow(Base):
+    __tablename__ = "thread_participants"
+
+    thread_id: Mapped[str] = mapped_column(ForeignKey("threads.id"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
 
 
 class MessageRow(Base):
@@ -59,7 +70,10 @@ class MessageRow(Base):
     thread_id: Mapped[str] = mapped_column(ForeignKey("threads.id"), index=True)
     author_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     is_system: Mapped[bool] = mapped_column(Boolean, default=False)
+    kind: Mapped[str] = mapped_column(String(40), default="user")
     body: Mapped[str] = mapped_column(Text)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    seq: Mapped[int] = mapped_column(Integer, autoincrement=True, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -79,7 +93,7 @@ class IssueFieldRow(Base):
     reason: Mapped[str] = mapped_column(String(20))
     agreed: Mapped[bool] = mapped_column(Boolean, default=False)
     supporters: Mapped[list[str]] = mapped_column(JSON, default=list)
-    source_message_id: Mapped[str | None] = mapped_column(ForeignKey("messages.id"))
+    source_message_id: Mapped[str | None] = mapped_column(String(64))
     confidence: Mapped[float | None] = mapped_column(Float)
     updated_by: Mapped[str] = mapped_column(String(64))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -87,6 +101,7 @@ class IssueFieldRow(Base):
 
 class ConflictRow(Base):
     __tablename__ = "conflicts"
+    __table_args__ = (UniqueConstraint("thread_id", "local_id"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     thread_id: Mapped[str] = mapped_column(ForeignKey("threads.id"), index=True)
@@ -96,6 +111,7 @@ class ConflictRow(Base):
     existing_value: Mapped[str] = mapped_column(Text)
     existing_source: Mapped[str | None] = mapped_column(String(64))
     proposed_value: Mapped[str] = mapped_column(Text)
+    proposed_normalized: Mapped[str] = mapped_column(Text)
     proposed_by: Mapped[str] = mapped_column(String(64))
     proposed_source: Mapped[str | None] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(String(20), default="open")
@@ -107,14 +123,16 @@ class ConflictRow(Base):
 
 class TicketDraftRow(Base):
     __tablename__ = "ticket_drafts"
+    __table_args__ = (UniqueConstraint("thread_id", "local_id"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     thread_id: Mapped[str] = mapped_column(ForeignKey("threads.id"), index=True)
     local_id: Mapped[str] = mapped_column(String(20))
+    issue_type: Mapped[str] = mapped_column(String(40))
     summary: Mapped[str] = mapped_column(String(300))
     description: Mapped[str] = mapped_column(Text)
-    assignee_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
-    reporter_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    assignee_id: Mapped[str | None] = mapped_column(String(64))
+    reporter_id: Mapped[str] = mapped_column(String(64))
     priority: Mapped[str] = mapped_column(String(10))
     priority_reason: Mapped[str] = mapped_column(Text)
     labels: Mapped[list[str]] = mapped_column(JSON, default=list)
@@ -123,12 +141,14 @@ class TicketDraftRow(Base):
     missing_fields: Mapped[list[str]] = mapped_column(JSON, default=list)
     status: Mapped[str] = mapped_column(String(20), default="draft")
     jira_key: Mapped[str | None] = mapped_column(String(40))
+    rejection_reason: Mapped[str | None] = mapped_column(Text)
 
 
 class AuditLogRow(Base):
     __tablename__ = "audit_log"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    seq: Mapped[int] = mapped_column(Integer)
     actor: Mapped[str] = mapped_column(String(64))
     action: Mapped[str] = mapped_column(String(80), index=True)
     target: Mapped[str] = mapped_column(String(64), index=True)

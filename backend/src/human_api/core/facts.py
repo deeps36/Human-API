@@ -111,6 +111,18 @@ class FactLedger:
         self._conflicts: list[Conflict] = []
         self._clock = clock
 
+    @classmethod
+    def restore(
+        cls,
+        history: Mapping[str, list[FieldVersion]],
+        conflicts: list[Conflict],
+        clock: Callable[[], datetime] = utcnow,
+    ) -> FactLedger:
+        ledger = cls(clock)
+        ledger._history = {name: sorted(v, key=lambda x: x.version) for name, v in history.items()}
+        ledger._conflicts = sorted(conflicts, key=lambda c: int(c.id.lstrip("c")))
+        return ledger
+
     # ----- reads -----------------------------------------------------------
 
     def current(self, field: str) -> FieldVersion | None:

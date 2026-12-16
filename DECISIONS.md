@@ -91,3 +91,26 @@ If the first message does not reveal the type, the thread starts as a bug report
 
 ### D23. Intake is a loop of plain steps
 `IntakeService` runs extract, then propose facts, then announce new conflicts, then perform system actions from `next_action` (ask, enter needs info, request confirmation, draft) until the thread waits on a human. A reply of "confirm" from the reporter, assignee or admin confirms the last summary shown (the stored snapshot), so the stale-summary protection of D5 applies in chat too.
+
+## Phase 3: persistence, API, real time
+
+### D24. Normalized tables, rebuilt into the aggregate
+The core keeps its in-memory `Thread`. `db/repository.py` saves it to the spec's tables (field versions and audit events are insert-only; conflicts and drafts are upserted by their per-thread id) and rebuilds it with `Thread.restore`, which sets state without re-running creation side effects. A test reloads a thread from the tables and checks facts, rounds and audit are identical. Added tables: `thread_participants`. Added columns: message `kind`/`data` for bot messages, thread `pending_summary`.
+
+### D25. One transaction and one lock per change
+`ThreadService` loads the thread, applies the change through the core, runs `intake.advance` for any system follow-up, saves, and commits, all under a per-thread lock. Two people posting at once are serialized, so neither overwrites the other's facts. A single-process lock is enough for the demo. Several API processes would need a row lock (`SELECT ... FOR UPDATE`) instead.
+
+### D26. Schema by `create_all`, not migrations yet
+Tables are created at startup. Alembic migrations come in when there is a deployed database whose data must survive schema changes.
+
+### D27. Demo sign-in without passwords
+`POST /auth/login {user_id}` returns a signed JWT (HS256, configurable secret and lifetime) for a seeded, invented user. Everything else requires the token, and the WebSocket takes it as a query parameter. Real deployments would use SSO, with identity coming from Slack or Teams. Inventing a password system adds nothing to what the project demonstrates.
+
+### D28. WebSocket sends "something changed", not data
+The server pushes `{type, thread_id}` and clients refetch the thread over REST. There is one source of truth for the thread's shape, no diffing, and missed events heal on the next fetch.
+
+### D29. Approval publishes immediately
+Approving a draft is the human gate, and publishing to the ticket gateway follows in the same transaction. A separate "publish" button would be a second approval with no new information.
+
+### D30. Anyone can join a thread by posting
+Posting adds the author as a participant. Their facts are proposals like anyone else's (D5), so joining grants no authority. Only reporter, assignee and admin can confirm, resolve or approve.
