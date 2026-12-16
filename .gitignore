@@ -27,3 +27,4 @@ Thumbs.db
 
 # LangGraph approval checkpoints
 checkpoints.sqlite*
+eval-report.json

@@ -19,6 +19,13 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+      - name: Evaluation gate (golden set, offline extractor, metric floors)
+        run: python -m human_api.evals --check --out eval-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: backend/eval-report.json
 
   frontend:
     runs-on: ubuntu-latest

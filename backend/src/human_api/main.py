@@ -106,6 +106,9 @@ def create_app(
             if settings.seed_demo_threads:
                 seed_demo_threads(session, rules, jira)
     duplicates.rebuild(session_factory, rules)
+    from human_api.evals.store import import_committed_results
+
+    import_committed_results(session_factory)
     from human_api.mcp.tools import HumanApiTools, NotFound
 
     mcp_tools = HumanApiTools(
@@ -295,6 +298,12 @@ def create_app(
                 }
                 for r in repo.audit_log(session, limit)
             ]
+
+    @app.get("/evals/runs")
+    def eval_runs(user: Me, limit: int = 20) -> list[dict[str, Any]]:
+        from human_api.evals.store import list_runs
+
+        return list_runs(session_factory, limit)
 
     @app.get("/jira/issues")
     def jira_issues(_: Me) -> list[dict[str, Any]]:

@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     # "memory": in-process hybrid index; "pgvector": pgvector + PostgreSQL full-text search.
     retrieval_backend: Literal["memory", "pgvector"] = "memory"
     duplicate_strong: float = 0.55
-    duplicate_possible: float = 0.40
+    duplicate_possible: float = 0.45
 
     jwt_secret: str = "dev-only-change-me-in-production-0123456789"
     jwt_ttl_minutes: int = 12 * 60

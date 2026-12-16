@@ -1,0 +1,2340 @@
+{
+  "id": "E-2b6656e0",
+  "created_at": "2026-12-16T20:08:04.347395+00:00",
+  "dataset_version": "v1",
+  "extractor": "heuristic",
+  "git_commit": "80385f2",
+  "passed": true,
+  "metrics": {
+    "field_precision": 0.8235,
+    "field_recall": 0.4242,
+    "field_f1": 0.56,
+    "missing_field_accuracy": 0.5203,
+    "issue_type_accuracy": 0.5333,
+    "duplicate_precision": 0.8,
+    "duplicate_recall": 0.8,
+    "conflict_precision": 0.4286,
+    "conflict_recall": 0.375,
+    "ticket_field_accuracy": 0.9,
+    "latency_p50_ms": 21.3,
+    "latency_p95_ms": 49.46,
+    "cost_per_case_usd": 0.0
+  },
+  "floors": {
+    "field_precision": 0.78,
+    "field_recall": 0.4,
+    "field_f1": 0.53,
+    "missing_field_accuracy": 0.5,
+    "issue_type_accuracy": 0.5,
+    "duplicate_precision": 0.7,
+    "duplicate_recall": 0.7,
+    "conflict_precision": 0.4,
+    "conflict_recall": 0.35,
+    "ticket_field_accuracy": 0.85,
+    "latency_p95_ms": 1000,
+    "cost_per_case_usd": 0.05
+  },
+  "details": {
+    "cases": 60,
+    "failures": [],
+    "duplicate_threshold": {
+      "configured_possible": 0.45,
+      "tuned_possible": 0.45,
+      "test_precision_at_tuned": 0.8,
+      "test_recall_at_tuned": 0.8,
+      "note": "tuned on the tuning split, reported on the held-out test split"
+    },
+    "mean_clarification_rounds": 1.267,
+    "drafted_cases": 2,
+    "by_category": {
+      "complete": {
+        "cases": 12,
+        "field_f1": 0.6735
+      },
+      "conflict": {
+        "cases": 8,
+        "field_f1": 0.5938
+      },
+      "duplicate": {
+        "cases": 10,
+        "field_f1": 0.4815
+      },
+      "informal": {
+        "cases": 10,
+        "field_f1": 0.3333
+      },
+      "near_duplicate": {
+        "cases": 8,
+        "field_f1": 0.6415
+      },
+      "vague": {
+        "cases": 12,
+        "field_f1": 0.5185
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "case-001",
+      "category": "vague",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "payments"
+      },
+      "got_fields": {
+        "service": "payments"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "environment",
+        "since_when",
+        "user_impact",
+        "owner"
+      ],
+      "missing_got": [
+        "environment",
+        "since_when",
+        "user_impact",
+        "owner"
+      ],
+      "missing_correct": 5,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-01",
+      "duplicate_score": 0.6613,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 27.03,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-002",
+      "category": "vague",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "login",
+        "user_impact": "customers can't log in"
+      },
+      "got_fields": {},
+      "field_hits": 0,
+      "missing_expected": [
+        "environment",
+        "since_when",
+        "owner"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-13",
+      "duplicate_score": 0.0858,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 18.15,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-003",
+      "category": "vague",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "search page"
+      },
+      "got_fields": {
+        "service_or_feature": "search page"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 5,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-04",
+      "duplicate_score": 0.4754,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 17.13,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-004",
+      "category": "vague",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "environment": "production"
+      },
+      "got_fields": {
+        "environment": "production"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "service",
+        "since_when",
+        "user_impact",
+        "owner"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-01",
+      "duplicate_score": 0.3727,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 17.19,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-005",
+      "category": "vague",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "invoice",
+        "actual": "invoice total is wrong"
+      },
+      "got_fields": {
+        "service_or_feature": "invoice"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "environment",
+        "steps_to_reproduce",
+        "expected"
+      ],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-06",
+      "duplicate_score": 0.5335,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 16.92,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-006",
+      "category": "vague",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {},
+      "got_fields": {},
+      "field_hits": 0,
+      "missing_expected": [
+        "problem_statement",
+        "who_it_helps",
+        "desired_outcome"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 0,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-11",
+      "duplicate_score": 0.1174,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 16.11,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-007",
+      "category": "vague",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "checkout"
+      },
+      "got_fields": {
+        "service": "checkout",
+        "since_when": "since when"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "environment",
+        "since_when",
+        "user_impact",
+        "owner"
+      ],
+      "missing_got": [
+        "environment",
+        "user_impact",
+        "owner"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-14",
+      "duplicate_score": 0.3298,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 30.13,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-008",
+      "category": "vague",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "orders api",
+        "environment": "staging"
+      },
+      "got_fields": {
+        "environment": "staging",
+        "service_or_feature": "orders api"
+      },
+      "field_hits": 2,
+      "missing_expected": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 5,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-12",
+      "duplicate_score": 0.2683,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 17.2,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-009",
+      "category": "vague",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "notifications",
+        "since_when": "today"
+      },
+      "got_fields": {
+        "service_or_feature": "Notifications"
+      },
+      "field_hits": 0,
+      "missing_expected": [
+        "environment",
+        "user_impact",
+        "owner"
+      ],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-05",
+      "duplicate_score": 0.3849,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 18.17,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-010",
+      "category": "vague",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "desired_outcome": "admin dashboard could export data"
+      },
+      "got_fields": {},
+      "field_hits": 0,
+      "missing_expected": [
+        "problem_statement",
+        "who_it_helps"
+      ],
+      "missing_got": [
+        "problem_statement",
+        "who_it_helps",
+        "desired_outcome"
+      ],
+      "missing_correct": 2,
+      "missing_total": 3,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-09",
+      "duplicate_score": 0.4093,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 16.08,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-011",
+      "category": "vague",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "mobile app"
+      },
+      "got_fields": {},
+      "field_hits": 0,
+      "missing_expected": [
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-08",
+      "duplicate_score": 0.5612,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 17.42,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-012",
+      "category": "vague",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "billing",
+        "owner": "billing team"
+      },
+      "got_fields": {
+        "expected": "probably look",
+        "service_or_feature": "billing"
+      },
+      "field_hits": 0,
+      "missing_expected": [
+        "environment",
+        "since_when",
+        "user_impact"
+      ],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "actual"
+      ],
+      "missing_correct": 3,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-06",
+      "duplicate_score": 0.3997,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 16.1,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-013",
+      "category": "complete",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "inventory-service",
+        "environment": "production",
+        "since_when": "since 14:00",
+        "user_impact": "customers can order sold-out items",
+        "owner": "fulfilment team"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "inventory-service"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.3227,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 19.44,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-014",
+      "category": "complete",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "shipping-api",
+        "environment": "production",
+        "user_impact": "nobody can see delivery estimates at checkout",
+        "since_when": "around 10:30",
+        "owner": "logistics team"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service": "shipping-api",
+        "since_when": "Started around 10:30 after the deploy",
+        "owner": "Logistics team"
+      },
+      "field_hits": 4,
+      "missing_expected": [],
+      "missing_got": [
+        "user_impact"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-11",
+      "duplicate_score": 0.3299,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 32.92,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-015",
+      "category": "complete",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "reports service",
+        "environment": "staging",
+        "since_when": "since yesterday evening",
+        "user_impact": "QA can't run the nightly sales reports",
+        "error_message": "ReportTimeoutError: query exceeded 30s",
+        "owner": "data platform team"
+      },
+      "got_fields": {
+        "environment": "staging",
+        "since_when": "since yesterday evening",
+        "owner": "platform team",
+        "error_message": "'ReportTimeoutError: query exceeded 30s'"
+      },
+      "field_hits": 4,
+      "missing_expected": [],
+      "missing_got": [
+        "service",
+        "user_impact"
+      ],
+      "missing_correct": 3,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-02",
+      "duplicate_score": 0.2679,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 18.83,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-016",
+      "category": "complete",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "file-upload service",
+        "environment": "production",
+        "since_when": "since 08:15",
+        "user_impact": "all users trying to attach documents get an error",
+        "owner": "storage team"
+      },
+      "got_fields": {
+        "environment": "production"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-03",
+      "duplicate_score": 0.3388,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 3,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 45.7,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-017",
+      "category": "complete",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "geo-lookup service",
+        "environment": "production",
+        "since_when": "since midnight",
+        "user_impact": "EU users see prices in the wrong currency",
+        "owner": "pricing team",
+        "steps_to_reproduce": "open the store from a German IP"
+      },
+      "got_fields": {
+        "environment": "Production",
+        "since_when": "since midnight",
+        "user_impact": "users see prices in the wrong currency",
+        "owner": "pricing team",
+        "steps_to_reproduce": "open the store from a German IP"
+      },
+      "field_hits": 5,
+      "missing_expected": [],
+      "missing_got": [
+        "service"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.4684,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 21.37,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-018",
+      "category": "complete",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "user-profile",
+        "environment": "staging",
+        "steps_to_reproduce": "open profile, change display name, click Save",
+        "expected": "the new name shows",
+        "actual": "the old name comes back after refresh"
+      },
+      "got_fields": {
+        "environment": "staging",
+        "expected": "the new name shows",
+        "actual": "the old name comes back after refresh",
+        "service_or_feature": "profile",
+        "steps_to_reproduce": "open profile, change display name, click Save. Expected: the new name shows. Actual: the old name comes back after refresh"
+      },
+      "field_hits": 5,
+      "missing_expected": [],
+      "missing_got": [],
+      "missing_correct": 5,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-02",
+      "duplicate_score": 0.3067,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 0,
+      "drafted": true,
+      "ticket_hits": 4,
+      "latency_ms": 50.2,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-019",
+      "category": "complete",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "coupon admin page",
+        "environment": "uat",
+        "steps_to_reproduce": "create a coupon, set expiry to next Friday, save, reopen",
+        "expected": "the date to persist",
+        "actual": "the expiry field is blank",
+        "frequency": "every time"
+      },
+      "got_fields": {
+        "environment": "uat",
+        "frequency": "every time",
+        "expected": "the date to persist",
+        "actual": "the expiry field is blank",
+        "steps_to_reproduce": "create a coupon, set expiry to next Friday, save, reopen. Expected the date to persist; actual: the expiry field is blank. Happens every time"
+      },
+      "field_hits": 5,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-14",
+      "duplicate_score": 0.381,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 35.09,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-020",
+      "category": "complete",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "reviews widget",
+        "environment": "qa",
+        "steps_to_reproduce": "go to any product page, scroll to reviews, click 'Load more'",
+        "expected": "load the next 10 reviews",
+        "actual": "loads the same 10 again"
+      },
+      "got_fields": {
+        "environment": "qa",
+        "expected": "load the next 10 reviews but it loads the same 10 again",
+        "actual": "loads the same 10 again"
+      },
+      "field_hits": 3,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce"
+      ],
+      "missing_correct": 3,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-02",
+      "duplicate_score": 0.1508,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 22.15,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-021",
+      "category": "complete",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "CSV import tool",
+        "environment": "local",
+        "steps_to_reproduce": "run make import FILE=sample.csv with a file that has a byte order mark",
+        "expected": "all 50 rows imported",
+        "actual": "the import aborts",
+        "error_message": "Unknown column header 'id'"
+      },
+      "got_fields": {
+        "expected": "all 50 rows imported",
+        "error_message": "Unknown column header 'id'",
+        "service_or_feature": "order"
+      },
+      "field_hits": 2,
+      "missing_expected": [],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.2418,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 19.93,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-022",
+      "category": "complete",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "order tracking page",
+        "environment": "production",
+        "steps_to_reproduce": "open the tracking page for an order, click 'Change slot', pick tomorrow 10-12, confirm",
+        "expected": "the slot to update",
+        "actual": "shows 'Something went wrong' and keeps the old slot",
+        "error_message": "Something went wrong"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "order",
+        "expected": "the slot to update"
+      },
+      "field_hits": 3,
+      "missing_expected": [],
+      "missing_got": [
+        "steps_to_reproduce",
+        "actual"
+      ],
+      "missing_correct": 3,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.3214,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 34.92,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-023",
+      "category": "complete",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "problem_statement": "support agents have to copy customer IDs between three tools to process a refund",
+        "who_it_helps": "support team",
+        "desired_outcome": "a single refund button in the admin dashboard"
+      },
+      "got_fields": {
+        "service_or_feature": "dashboard"
+      },
+      "field_hits": 0,
+      "missing_expected": [],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-09",
+      "duplicate_score": 0.1818,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 19.38,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-024",
+      "category": "complete",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "problem_statement": "managers can't see which incidents are waiting on them, so approvals sit for days",
+        "who_it_helps": "engineering managers",
+        "desired_outcome": "a daily digest listing pending approvals",
+        "priority_reason": "the audit is next month"
+      },
+      "got_fields": {},
+      "field_hits": 0,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature",
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 0,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.0501,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 77.7,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-025",
+      "category": "duplicate",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "user_impact": "customers' card payment won't go through at checkout",
+        "since_when": "this morning",
+        "service": "payments-api",
+        "environment": "production",
+        "error_message": "502s"
+      },
+      "got_fields": {
+        "service_or_feature": "payment",
+        "environment": "prod"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "owner"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": "seed-01",
+      "duplicate_top": "seed-01",
+      "duplicate_score": 0.4561,
+      "conflicts_expected": [],
+      "conflicts_got": [
+        "service_or_feature"
+      ],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 36.03,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-026",
+      "category": "duplicate",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "auth-service",
+        "environment": "production",
+        "since_when": "about 7:30",
+        "user_impact": "users can't sign in"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "auth-service"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "owner"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": "seed-03",
+      "duplicate_top": "seed-03",
+      "duplicate_score": 0.4869,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 20.66,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-027",
+      "category": "duplicate",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "notification service",
+        "environment": "production",
+        "user_impact": "customers didn't get the 'order shipped' push until the evening"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "notification service"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "since_when",
+        "owner"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": "seed-05",
+      "duplicate_top": "seed-05",
+      "duplicate_score": 0.4819,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 22.36,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-028",
+      "category": "duplicate",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "user_impact": "customer was charged but their order still says processing",
+        "service": "orders service",
+        "environment": "production",
+        "since_when": "since late morning"
+      },
+      "got_fields": {
+        "service_or_feature": "order",
+        "environment": "production"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "owner"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": "seed-07",
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.4658,
+      "conflicts_expected": [],
+      "conflicts_got": [
+        "service_or_feature"
+      ],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 35.13,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-029",
+      "category": "duplicate",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "checkout",
+        "environment": "staging",
+        "steps_to_reproduce": "put a product in the cart, open checkout, apply SAVE10",
+        "expected": "knock 10% off",
+        "actual": "the total doesn't move"
+      },
+      "got_fields": {
+        "environment": "stg",
+        "expected": "knock 10% off, but the total doesn't move",
+        "service_or_feature": "checkout",
+        "steps_to_reproduce": "put a product in the cart, open checkout, apply SAVE10. Should knock 10% off, but the total doesn't move"
+      },
+      "field_hits": 4,
+      "missing_expected": [],
+      "missing_got": [
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": "seed-02",
+      "duplicate_top": "seed-02",
+      "duplicate_score": 0.5573,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 21.23,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-030",
+      "category": "duplicate",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "search results",
+        "environment": "production",
+        "actual": "deleted products are still showing up in search results"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "search"
+      },
+      "field_hits": 2,
+      "missing_expected": [
+        "steps_to_reproduce",
+        "expected"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": "seed-04",
+      "duplicate_top": "seed-04",
+      "duplicate_score": 0.7572,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 19.69,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-031",
+      "category": "duplicate",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "invoice PDF",
+        "environment": "production",
+        "actual": "no VAT on it, just subtotal and total"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "invoice"
+      },
+      "field_hits": 2,
+      "missing_expected": [
+        "steps_to_reproduce",
+        "expected"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": "seed-06",
+      "duplicate_top": "seed-06",
+      "duplicate_score": 0.726,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 18.83,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-032",
+      "category": "duplicate",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "Android app",
+        "actual": "closes right after the splash screen",
+        "environment": "production",
+        "steps_to_reproduce": "install 4.2 and open it"
+      },
+      "got_fields": {
+        "environment": "production"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "expected"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": "seed-08",
+      "duplicate_top": "seed-08",
+      "duplicate_score": 0.7859,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 34.43,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-033",
+      "category": "duplicate",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "problem_statement": "exporting users from the admin dashboard one page at a time takes forever",
+        "desired_outcome": "a CSV export of everything at once"
+      },
+      "got_fields": {
+        "service_or_feature": "dashboard"
+      },
+      "field_hits": 0,
+      "missing_expected": [
+        "who_it_helps"
+      ],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": "seed-09",
+      "duplicate_top": "seed-09",
+      "duplicate_score": 0.465,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 19.88,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-034",
+      "category": "duplicate",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "problem_statement": "people are getting marketing pushes at 2am and leaving bad reviews",
+        "who_it_helps": "mobile users",
+        "desired_outcome": "a do-not-disturb window"
+      },
+      "got_fields": {},
+      "field_hits": 0,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature",
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 0,
+      "missing_total": 5,
+      "duplicate_expected": "seed-10",
+      "duplicate_top": "seed-05",
+      "duplicate_score": 0.1434,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 18.57,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-035",
+      "category": "near_duplicate",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "payments-api",
+        "environment": "staging",
+        "since_when": "since yesterday",
+        "user_impact": "QA can't test refund flows",
+        "owner": "payments team"
+      },
+      "got_fields": {
+        "environment": "staging",
+        "service_or_feature": "payments-api"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-11",
+      "duplicate_score": 0.323,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 17.59,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-036",
+      "category": "near_duplicate",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service_or_feature": "checkout",
+        "environment": "production",
+        "steps_to_reproduce": "add an item, choose Express at checkout",
+        "expected": "9.99",
+        "actual": "4.99"
+      },
+      "got_fields": {},
+      "field_hits": 0,
+      "missing_expected": [],
+      "missing_got": [
+        "problem_statement",
+        "who_it_helps",
+        "desired_outcome"
+      ],
+      "missing_correct": 0,
+      "missing_total": 3,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-02",
+      "duplicate_score": 0.2324,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 17.28,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-037",
+      "category": "near_duplicate",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "auth-service",
+        "environment": "production",
+        "since_when": "since the 13:00 release",
+        "user_impact": "logging people out every 5 minutes"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "auth-service"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "owner"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-03",
+      "duplicate_score": 0.4174,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 16.74,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-038",
+      "category": "near_duplicate",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "search-api autocomplete",
+        "environment": "staging",
+        "actual": "takes 4 seconds to show suggestions"
+      },
+      "got_fields": {
+        "environment": "staging",
+        "service_or_feature": "search-api"
+      },
+      "field_hits": 2,
+      "missing_expected": [
+        "steps_to_reproduce",
+        "expected"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-04",
+      "duplicate_score": 0.325,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 18.08,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-039",
+      "category": "near_duplicate",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "unsubscribe link in notification emails",
+        "environment": "production",
+        "actual": "goes to a 404 page"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "notification"
+      },
+      "field_hits": 2,
+      "missing_expected": [
+        "steps_to_reproduce",
+        "expected"
+      ],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-05",
+      "duplicate_score": 0.3867,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 16.65,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-040",
+      "category": "near_duplicate",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "billing",
+        "environment": "qa",
+        "actual": "rounds JPY amounts to 2 decimals",
+        "steps_to_reproduce": "create an invoice in JPY for 1000 and open it",
+        "expected": "1000 with no decimals"
+      },
+      "got_fields": {
+        "environment": "qa",
+        "service_or_feature": "billing",
+        "expected": "show 1000 with no decimals",
+        "steps_to_reproduce": "create an invoice in JPY for 1000 and open it. It should show 1000 with no decimals"
+      },
+      "field_hits": 4,
+      "missing_expected": [],
+      "missing_got": [
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-06",
+      "duplicate_score": 0.1976,
+      "conflicts_expected": [],
+      "conflicts_got": [
+        "service_or_feature"
+      ],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 33.13,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-041",
+      "category": "near_duplicate",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "orders service",
+        "environment": "production",
+        "since_when": "since 15:00",
+        "user_impact": "customers can't cancel orders",
+        "owner": "orders team"
+      },
+      "got_fields": {
+        "environment": "production",
+        "since_when": "since 15:00",
+        "user_impact": "customers can't cancel orders",
+        "owner": "Orders team",
+        "service": "orders service"
+      },
+      "field_hits": 5,
+      "missing_expected": [],
+      "missing_got": [],
+      "missing_correct": 5,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.6434,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 0,
+      "drafted": true,
+      "ticket_hits": 5,
+      "latency_ms": 38.73,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-042",
+      "category": "near_duplicate",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "mobile app",
+        "environment": "production",
+        "expected": "white text",
+        "actual": "dark grey on black"
+      },
+      "got_fields": {
+        "environment": "production",
+        "expected": "white text, actual dark grey on black"
+      },
+      "field_hits": 2,
+      "missing_expected": [
+        "steps_to_reproduce"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "actual"
+      ],
+      "missing_correct": 3,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-08",
+      "duplicate_score": 0.4881,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 45.87,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-043",
+      "category": "conflict",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "checkout",
+        "environment": "production",
+        "since_when": "since 10am",
+        "user_impact": "nobody can place orders",
+        "owner": "checkout team",
+        "error_message": "500s"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "Checkout"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-02",
+      "duplicate_score": 0.3356,
+      "conflicts_expected": [
+        "environment"
+      ],
+      "conflicts_got": [
+        "environment"
+      ],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 75.24,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-044",
+      "category": "conflict",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "magic-link login emails",
+        "environment": "production",
+        "since_when": "since 8am",
+        "user_impact": "users can't sign in",
+        "owner": "identity team"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "login"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-03",
+      "duplicate_score": 0.2761,
+      "conflicts_expected": [
+        "since_when"
+      ],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 37.7,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-045",
+      "category": "conflict",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "recommendations service",
+        "environment": "production",
+        "since_when": "since noon",
+        "user_impact": "the homepage shows no suggestions for all users",
+        "owner": "ML team"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "catalog-api"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-01",
+      "duplicate_score": 0.2506,
+      "conflicts_expected": [
+        "service"
+      ],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 34.23,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-046",
+      "category": "conflict",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "billing",
+        "environment": "production",
+        "since_when": "since this morning",
+        "user_impact": "charging some customers twice, around 5% of renewals",
+        "owner": "billing team"
+      },
+      "got_fields": {
+        "environment": "production",
+        "service_or_feature": "Billing"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-06",
+      "duplicate_score": 0.4085,
+      "conflicts_expected": [
+        "user_impact"
+      ],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 32.24,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-047",
+      "category": "conflict",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "Export to Excel button in reports",
+        "environment": "uat",
+        "steps_to_reproduce": "open the sales report, click Export to Excel",
+        "expected": "a filled spreadsheet",
+        "actual": "an empty file"
+      },
+      "got_fields": {
+        "environment": "uat",
+        "expected": "a filled spreadsheet, actual an empty file",
+        "steps_to_reproduce": "open the sales report, click Export to Excel. Expected a filled spreadsheet, actual an empty file"
+      },
+      "field_hits": 3,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature",
+        "actual"
+      ],
+      "missing_correct": 3,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-14",
+      "duplicate_score": 0.4371,
+      "conflicts_expected": [
+        "environment"
+      ],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 36.27,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-048",
+      "category": "conflict",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "notifications",
+        "environment": "staging",
+        "since_when": "since 2pm",
+        "owner": "messaging team",
+        "user_impact": "real customers aren't getting their login codes"
+      },
+      "got_fields": {
+        "environment": "staging",
+        "since_when": "since 2pm",
+        "service": "notifications",
+        "owner": "Messaging team"
+      },
+      "field_hits": 4,
+      "missing_expected": [],
+      "missing_got": [
+        "user_impact"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-05",
+      "duplicate_score": 0.3882,
+      "conflicts_expected": [
+        "environment"
+      ],
+      "conflicts_got": [
+        "environment",
+        "service"
+      ],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 49.42,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-049",
+      "category": "conflict",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "orders export job",
+        "environment": "production",
+        "since_when": "since Tuesday",
+        "user_impact": "finance can't reconcile",
+        "owner": "data team"
+      },
+      "got_fields": {
+        "environment": "production",
+        "since_when": "since Tuesday",
+        "owner": "Data team",
+        "service": "orders"
+      },
+      "field_hits": 4,
+      "missing_expected": [],
+      "missing_got": [
+        "user_impact"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.4683,
+      "conflicts_expected": [
+        "since_when"
+      ],
+      "conflicts_got": [
+        "since_when"
+      ],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 38.81,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-050",
+      "category": "conflict",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service": "admin dashboard",
+        "environment": "production",
+        "since_when": "since 13:00",
+        "user_impact": "all support agents are locked out",
+        "owner": "platform team"
+      },
+      "got_fields": {
+        "environment": "production",
+        "since_when": "since 13:00",
+        "owner": "Platform team",
+        "service": "dashboard"
+      },
+      "field_hits": 4,
+      "missing_expected": [],
+      "missing_got": [
+        "user_impact"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-01",
+      "duplicate_score": 0.3419,
+      "conflicts_expected": [
+        "user_impact"
+      ],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 45.75,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-051",
+      "category": "informal",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "pricing svc",
+        "environment": "production",
+        "since_when": "since like 10am",
+        "user_impact": "ppl see 0.00 prices",
+        "owner": "pricing team",
+        "error_message": "500s"
+      },
+      "got_fields": {
+        "environment": "prod"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-04",
+      "duplicate_score": 0.3988,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 25.41,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-052",
+      "category": "informal",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "wishlist btn",
+        "environment": "staging",
+        "steps_to_reproduce": "click heart on any product",
+        "expected": "turn red n save",
+        "actual": "nothing happens"
+      },
+      "got_fields": {},
+      "field_hits": 0,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature",
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 0,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-12",
+      "duplicate_score": 0.1397,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 20.25,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-053",
+      "category": "informal",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "loyalty pts",
+        "environment": "production",
+        "since_when": "since mrng",
+        "user_impact": "loyalty pts not showing for anyone"
+      },
+      "got_fields": {
+        "environment": "prod"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "owner"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-13",
+      "duplicate_score": 0.3013,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 17.94,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-054",
+      "category": "informal",
+      "split": "test",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "gift card page",
+        "environment": "uat"
+      },
+      "got_fields": {
+        "environment": "uat"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 4,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-14",
+      "duplicate_score": 0.3959,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 23.28,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-055",
+      "category": "informal",
+      "split": "tuning",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "referral svc",
+        "user_impact": "invite links r dead",
+        "environment": "production",
+        "since_when": "since the 3pm deploy",
+        "owner": "growth team"
+      },
+      "got_fields": {
+        "environment": "prod"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-04",
+      "duplicate_score": 0.3421,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 41.82,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-056",
+      "category": "informal",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "problem_statement": "rn they open 3 tabs to find order history",
+        "who_it_helps": "support",
+        "desired_outcome": "see order history right in the ticket view"
+      },
+      "got_fields": {
+        "service_or_feature": "order"
+      },
+      "field_hits": 0,
+      "missing_expected": [],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.2672,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 17.81,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-057",
+      "category": "informal",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "size filter",
+        "environment": "production",
+        "actual": "shows womens sizes"
+      },
+      "got_fields": {
+        "environment": "prod"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "steps_to_reproduce",
+        "expected"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 3,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-11",
+      "duplicate_score": 0.2766,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 20.02,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-058",
+      "category": "informal",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "tax-calc svc",
+        "environment": "development",
+        "since_when": "since this am",
+        "user_impact": "cant run tests"
+      },
+      "got_fields": {
+        "environment": "dev"
+      },
+      "field_hits": 1,
+      "missing_expected": [
+        "owner"
+      ],
+      "missing_got": [
+        "service_or_feature",
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 1,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-07",
+      "duplicate_score": 0.0504,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 1,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 18.07,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-059",
+      "category": "informal",
+      "split": "tuning",
+      "issue_type_ok": true,
+      "expected_fields": {
+        "service_or_feature": "signup form",
+        "environment": "qa",
+        "steps_to_reproduce": "open signup, type 31/02/1990 in dob, submit",
+        "expected": "say invalid date",
+        "actual": "it just saves"
+      },
+      "got_fields": {
+        "service_or_feature": "signup",
+        "actual": "just saves"
+      },
+      "field_hits": 2,
+      "missing_expected": [],
+      "missing_got": [
+        "environment",
+        "steps_to_reproduce",
+        "expected"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-12",
+      "duplicate_score": 0.0443,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 3,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 48.41,
+      "cost_usd": 0.0,
+      "notes": []
+    },
+    {
+      "case_id": "case-060",
+      "category": "informal",
+      "split": "test",
+      "issue_type_ok": false,
+      "expected_fields": {
+        "service": "cart svc",
+        "environment": "uat",
+        "since_when": "since noon",
+        "user_impact": "testers lose items",
+        "owner": "cart team"
+      },
+      "got_fields": {
+        "environment": "uat",
+        "frequency": "randomly",
+        "service_or_feature": "cart"
+      },
+      "field_hits": 1,
+      "missing_expected": [],
+      "missing_got": [
+        "steps_to_reproduce",
+        "expected",
+        "actual"
+      ],
+      "missing_correct": 2,
+      "missing_total": 5,
+      "duplicate_expected": null,
+      "duplicate_top": "seed-14",
+      "duplicate_score": 0.2096,
+      "conflicts_expected": [],
+      "conflicts_got": [],
+      "clarification_rounds": 2,
+      "drafted": false,
+      "ticket_hits": 0,
+      "latency_ms": 34.09,
+      "cost_usd": 0.0,
+      "notes": []
+    }
+  ]
+}

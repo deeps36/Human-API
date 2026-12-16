@@ -35,7 +35,7 @@ TYPE_MISMATCH_PENALTY = 0.7
 @dataclass(frozen=True)
 class Thresholds:
     strong: float = 0.55
-    possible: float = 0.40
+    possible: float = 0.45
 
 
 @dataclass(frozen=True)

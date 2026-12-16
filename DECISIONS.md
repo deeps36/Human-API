@@ -171,3 +171,17 @@ The server acts for one user, given by a Human API JWT in `HUMAN_API_MCP_TOKEN`.
 
 ### D47. Separate process, shared database
 The stdio server is its own process sharing the backend database. It rebuilds the in-process retrieval index before each search, so it sees threads the web app created. Approved writes execute in the web app process, which owns the Jira adapter, the WebSocket broadcaster and the approval graph. Tested in process with the MCP `Client`, and end to end with `examples/mcp_demo.py` launching the stdio server as a subprocess.
+
+## Phase 7: evaluation
+
+### D48. The eval replays cases through the real app
+`python -m human_api.evals` runs every golden case through ThreadService in an in-memory app seeded with the invented past threads. That is the same path the API uses, including the LangGraph intake and the duplicate hook. Each case's own thread leaves the retrieval index afterwards, so cases cannot match each other. Field values are scored with normalised containment or token overlap, because golden values keep the reporter's wording.
+
+### D49. Thresholds are tuned on one split and reported on the other
+Cases alternate between a tuning split and a test split within each category. The duplicate `possible` threshold is chosen by F1 on the tuning split; duplicate precision and recall are reported on the test split only. The tuned value (0.45) replaced the hand-set 0.40. The test split holds only 9 duplicate or near-duplicate cases, so these figures are coarse.
+
+### D50. The heuristic baseline was not tuned on the golden set
+The regex extractor's misses are left in the numbers, for example production incidents classified as bugs and missing user impact. Fixing them by reading the golden cases would turn the test set into training data. The Claude extractor is measured with `--extractor claude` when an API key is available. No such run has been made here, and no figure for it is claimed.
+
+### D51. CI gate and dashboard
+`evals/floors.json` holds floors (and ceilings for `_ms` and `_usd`) a little below the measured baseline. CI fails if a change drops below them. Runs are stored in `eval_runs` and `eval_cases`, served by `GET /evals/runs`, and the committed `evals/results/latest.json` is imported on a fresh database, so the dashboard shows a measured run right after cloning.
