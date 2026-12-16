@@ -70,6 +70,7 @@ def build_draft(
     reporter_id: str,
     assignee_id: str | None,
     incomplete: bool = False,
+    title: str = "",
 ) -> TicketDraft:
     priority, reason = suggest_priority(issue_type, facts)
     missing = report.blocking_fields if incomplete else []
@@ -103,7 +104,7 @@ def build_draft(
         id=draft_id,
         thread_id=thread_id,
         issue_type=issue_type,
-        summary=_summary(issue_type, facts),
+        summary=_summary(issue_type, facts, title),
         description="\n".join(lines),
         reporter_id=reporter_id,
         assignee_id=assignee_id,
@@ -116,13 +117,18 @@ def build_draft(
     )
 
 
-def _summary(issue_type: IssueType, facts: Mapping[str, FieldVersion]) -> str:
-    first, second = _SUMMARY_FIELDS[issue_type]
-    head = facts[first].value if first in facts else f"({first} missing)"
-    text = head
-    if second is not None:
-        tail = facts[second].value if second in facts else f"({second} missing)"
-        text = f"{head}: {tail}"
+def _summary(issue_type: IssueType, facts: Mapping[str, FieldVersion], title: str = "") -> str:
+    """Summary from the issue type's key facts; the thread title when any of them is missing."""
+    names = [n for n in _SUMMARY_FIELDS[issue_type] if n is not None]
+    values = [facts[n].value for n in names if n in facts]
+    if len(values) == len(names):
+        text = ": ".join(values)
+    elif title.strip():
+        text = title.strip()
+    elif values:
+        text = values[0]
+    else:
+        text = f"{_label(issue_type.value)} (details incomplete)"
     return text if len(text) <= _MAX_SUMMARY else text[: _MAX_SUMMARY - 1] + "…"
 
 

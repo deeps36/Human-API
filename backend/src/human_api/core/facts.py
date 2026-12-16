@@ -283,6 +283,8 @@ class FactLedger:
         normalized = normalize(conflict.field, value)
         if not normalized:
             raise ValueError("resolution value is empty")
+        if source_message_id is None:
+            source_message_id = self._resolution_source(conflict, normalized)
         version = self._append(
             conflict.field,
             value,
@@ -302,6 +304,24 @@ class FactLedger:
         return version
 
     # ----- internals -------------------------------------------------------
+
+    def _resolution_source(self, conflict: Conflict, normalized: str) -> str | None:
+        """The message a resolved value is cited to, so drafts never lose the citation.
+
+        Picking a value someone stated cites the message that stated it. A corrected value
+        nobody stated cites the message that raised the conflict; the resolver's choice
+        itself is recorded in the audit log.
+        """
+        current = self.current(conflict.field)
+        if current is not None and current.normalized == normalized and current.source_message_id:
+            return current.source_message_id
+        existing = normalize(conflict.field, conflict.existing_value)
+        if existing == normalized and conflict.existing_source:
+            return conflict.existing_source
+        for other in self.open_conflicts(conflict.field):
+            if other.proposed_normalized == normalized and other.proposed_source:
+                return other.proposed_source
+        return conflict.proposed_source or conflict.existing_source
 
     def _confirm(self, current: FieldVersion, user_id: str) -> FieldVersion:
         return self._append(

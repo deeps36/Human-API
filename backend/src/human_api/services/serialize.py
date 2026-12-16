@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 from human_api.core.drafting import TicketDraft
-from human_api.core.facts import Conflict, FieldVersion
+from human_api.core.facts import Conflict, FactLedger, FieldVersion
 from human_api.core.readiness import ReadinessReport
 from human_api.core.thread import Thread
 from human_api.core.types import User
 from human_api.core.workflow import Action, next_action
-from human_api.db.models import MessageRow
+from human_api.db.models import MessageRow, ThreadRow
+
+
+def iso(value: datetime | None) -> str | None:
+    """ISO 8601 with a UTC offset. SQLite drops tzinfo on load; stored times are UTC."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=UTC)
+    return value.astimezone(UTC).isoformat()
 
 
 def user_view(user: User) -> dict[str, Any]:
@@ -27,16 +37,34 @@ def version_view(v: FieldVersion) -> dict[str, Any]:
         "set_by": v.set_by,
         "source_message_id": v.source_message_id,
         "supporters": sorted(v.supporters),
-        "created_at": v.created_at.isoformat(),
+        "created_at": iso(v.created_at),
     }
 
 
-def conflict_view(c: Conflict) -> dict[str, Any]:
+def _stated_by(ledger: FactLedger, field: str, version: int) -> str | None:
+    """Who stated a value: the start of the run of versions carrying that value.
+
+    Corroboration and confirmation append versions set by someone else, so the version
+    number alone would name the confirmer rather than the person who said it.
+    """
+    history = [v for v in ledger.history(field) if v.version <= version]
+    if not history:
+        return None
+    stated = history[-1]
+    for v in reversed(history[:-1]):
+        if v.normalized != stated.normalized:
+            break
+        stated = v
+    return stated.set_by
+
+
+def conflict_view(c: Conflict, ledger: FactLedger | None = None) -> dict[str, Any]:
     return {
         "id": c.id,
         "field": c.field,
         "existing_value": c.existing_value,
         "existing_source": c.existing_source,
+        "existing_by": _stated_by(ledger, c.field, c.existing_version) if ledger else None,
         "proposed_value": c.proposed_value,
         "proposed_by": c.proposed_by,
         "proposed_source": c.proposed_source,
@@ -108,7 +136,7 @@ def message_view(m: MessageRow) -> dict[str, Any]:
         "kind": m.kind,
         "body": m.body,
         "data": m.data or {},
-        "created_at": m.created_at.isoformat() if m.created_at else None,
+        "created_at": iso(m.created_at),
     }
 
 
@@ -136,7 +164,8 @@ def permissions_view(thread: Thread, viewer_id: str | None) -> dict[str, bool]:
     }
 
 
-def thread_summary_view(thread: Thread) -> dict[str, Any]:
+def thread_summary_view(thread: Thread, row: ThreadRow | None = None) -> dict[str, Any]:
+    """`row` supplies the stored timestamps; without it they are null."""
     return {
         "id": thread.id,
         "title": thread.title,
@@ -147,11 +176,16 @@ def thread_summary_view(thread: Thread) -> dict[str, Any]:
         "canonical_thread_id": thread.canonical_thread_id,
         "has_open_conflicts": thread.ledger.has_open_conflicts,
         "score": thread.readiness().score,
+        "created_at": iso(row.created_at) if row else None,
+        "updated_at": iso(row.updated_at) if row else None,
     }
 
 
 def thread_detail_view(
-    thread: Thread, messages: list[MessageRow], viewer_id: str | None = None
+    thread: Thread,
+    messages: list[MessageRow],
+    viewer_id: str | None = None,
+    row: ThreadRow | None = None,
 ) -> dict[str, Any]:
     facts = []
     for name, current in thread.facts().items():
@@ -163,7 +197,7 @@ def thread_detail_view(
             }
         )
     return {
-        **thread_summary_view(thread),
+        **thread_summary_view(thread, row),
         "clarification_rounds": thread.clarification_rounds,
         "max_clarification_rounds": thread.max_clarification_rounds,
         "awaiting_answer": thread.awaiting_answer,
@@ -172,12 +206,12 @@ def thread_detail_view(
         "messages": [message_view(m) for m in messages],
         "facts": facts,
         "readiness": readiness_view(thread.readiness()),
-        "conflicts": [conflict_view(c) for c in thread.ledger.conflicts()],
+        "conflicts": [conflict_view(c, thread.ledger) for c in thread.ledger.conflicts()],
         "drafts": [draft_view(d) for d in thread.drafts],
         "next_action": action_view(next_action(thread)),
         "permissions": permissions_view(thread, viewer_id),
         "audit": [
-            {"at": e.at.isoformat(), "actor": e.actor, "action": e.action, "details": e.details}
+            {"at": iso(e.at), "actor": e.actor, "action": e.action, "details": e.details}
             for e in thread.audit
         ],
     }

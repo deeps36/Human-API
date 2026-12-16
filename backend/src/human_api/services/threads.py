@@ -20,7 +20,7 @@ from human_api.core.thread import Thread, TicketGateway
 from human_api.core.types import IssueType
 from human_api.db import repository as repo
 from human_api.services.duplicates import DuplicateService, cited_summary
-from human_api.services.intake import BotMessage, IntakeService
+from human_api.services.intake import BotMessage, IntakeService, draft_message
 from human_api.services.serialize import thread_detail_view, thread_summary_view
 
 
@@ -99,13 +99,19 @@ class ThreadService:
         repo.save_thread(session, thread)
 
     def _change(
-        self, thread_id: str, actor_id: str, change: Callable[[Thread, Session], Any]
+        self,
+        thread_id: str,
+        actor_id: str,
+        change: Callable[[Thread, Session], Any],
+        announce: Callable[[Any], list[BotMessage]] | None = None,
     ) -> dict[str, Any]:
+        """Apply a human change. `announce` turns its result into bot messages, if any."""
         with self._lock(thread_id), self._session() as session:
             thread = repo.load_thread(session, thread_id, self.rules)
             thread.actor(actor_id)  # must be a participant
-            change(thread, session)
-            bot = self.intake.advance(thread)
+            result = change(thread, session)
+            bot = announce(result) if announce else []
+            bot += self.intake.advance(thread)
             self._finish(session, thread, bot)
             view = self._detail(session, thread, actor_id)
         self._start_approval(thread)
@@ -134,7 +140,12 @@ class ThreadService:
             )
 
     def _detail(self, session: Session, thread: Thread, viewer_id: str | None) -> dict[str, Any]:
-        return thread_detail_view(thread, repo.list_messages(session, thread.id), viewer_id)
+        return thread_detail_view(
+            thread,
+            repo.list_messages(session, thread.id),
+            viewer_id,
+            repo.get_thread_row(session, thread.id),
+        )
 
     # ----- reads -------------------------------------------------------------
 
@@ -150,7 +161,7 @@ class ThreadService:
     def list(self) -> list[dict[str, Any]]:
         with self._session() as session:
             return [
-                thread_summary_view(repo.load_thread(session, row.id, self.rules))
+                thread_summary_view(repo.load_thread(session, row.id, self.rules), row)
                 for row in repo.list_thread_rows(session)
             ]
 
@@ -235,7 +246,12 @@ class ThreadService:
         return self._change(thread_id, actor_id, lambda t, s: t.reopen_clarification(actor_id))
 
     def draft_anyway(self, thread_id: str, actor_id: str) -> dict[str, Any]:
-        return self._change(thread_id, actor_id, lambda t, s: t.draft_anyway(actor_id))
+        return self._change(
+            thread_id,
+            actor_id,
+            lambda t, s: t.draft_anyway(actor_id),
+            announce=lambda draft: [draft_message(draft)],
+        )
 
     def edit_draft(
         self, thread_id: str, actor_id: str, draft_id: str, changes: dict[str, Any]
@@ -318,4 +334,12 @@ class ThreadService:
         return view
 
     def dismiss_duplicate(self, thread_id: str, actor_id: str) -> dict[str, Any]:
-        return self._change(thread_id, actor_id, lambda t, s: t.dismiss_duplicates(actor_id))
+        def change(thread: Thread, session: Session) -> None:
+            thread.dismiss_duplicates(actor_id)
+            # Mark the open suggestions so clients can show them as dismissed.
+            for message in repo.list_messages(session, thread_id):
+                data = message.data or {}
+                if message.kind == "duplicate_suggestion" and not data.get("dismissed"):
+                    message.data = {**data, "dismissed": True, "dismissed_by": actor_id}
+
+        return self._change(thread_id, actor_id, change)

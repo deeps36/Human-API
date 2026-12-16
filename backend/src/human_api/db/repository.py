@@ -108,21 +108,24 @@ def list_messages(session: Session, thread_id: str) -> list[MessageRow]:
 
 
 def save_thread(session: Session, thread: Thread) -> None:
-    session.merge(
-        ThreadRow(
-            id=thread.id,
-            title=thread.title,
-            issue_type=thread.issue_type.value,
-            status=thread.status.value,
-            reporter_id=thread.reporter_id,
-            assignee_id=thread.assignee_id,
-            canonical_thread_id=thread.canonical_thread_id,
-            clarification_rounds=thread.clarification_rounds,
-            awaiting_answer=thread.awaiting_answer,
-            pending_summary=thread.pending_summary,
-            duplicates_seen=list(thread.duplicates_seen),
-        )
-    )
+    now = datetime.now(UTC)
+    thread_row = session.get(ThreadRow, thread.id)
+    if thread_row is None:
+        thread_row = ThreadRow(id=thread.id, created_at=now)
+        session.add(thread_row)
+    thread_row.title = thread.title
+    thread_row.issue_type = thread.issue_type.value
+    thread_row.status = thread.status.value
+    thread_row.reporter_id = thread.reporter_id
+    thread_row.assignee_id = thread.assignee_id
+    thread_row.canonical_thread_id = thread.canonical_thread_id
+    thread_row.clarification_rounds = thread.clarification_rounds
+    thread_row.awaiting_answer = thread.awaiting_answer
+    thread_row.pending_summary = thread.pending_summary
+    thread_row.duplicates_seen = list(thread.duplicates_seen)
+    # Set explicitly: every save is activity, even when no column changed, and the
+    # server default has only second precision on SQLite.
+    thread_row.updated_at = now
     session.flush()
 
     existing_participants = set(
@@ -330,7 +333,16 @@ def load_thread(session: Session, thread_id: str, rules: ReadinessRules) -> Thre
 
 
 def list_thread_rows(session: Session) -> list[ThreadRow]:
-    return list(session.scalars(select(ThreadRow).order_by(ThreadRow.updated_at.desc())))
+    """Most recently active first."""
+    return list(
+        session.scalars(
+            select(ThreadRow).order_by(ThreadRow.updated_at.desc(), ThreadRow.created_at.desc())
+        )
+    )
+
+
+def get_thread_row(session: Session, thread_id: str) -> ThreadRow | None:
+    return session.get(ThreadRow, thread_id)
 
 
 def audit_log(session: Session, limit: int = 200) -> list[AuditLogRow]:

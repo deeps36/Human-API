@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from human_api.core.drafting import TicketDraft
 from human_api.core.facts import Conflict, ProposalOutcome
 from human_api.core.readiness import ReadinessRules
 from human_api.core.thread import Thread
@@ -34,6 +35,22 @@ class BotMessage:
     kind: str
     body: str
     data: dict[str, Any] = field(default_factory=dict)
+
+
+def draft_message(draft: TicketDraft) -> BotMessage:
+    """The bot message announcing a draft, for normal drafting and for 'draft anyway'."""
+    data: dict[str, Any] = {"draft_id": draft.id}
+    if draft.incomplete:
+        missing = ", ".join(f.replace("_", " ") for f in draft.missing_fields) or "none listed"
+        body = (
+            f"Incomplete draft ticket created with 'draft anyway': {draft.summary} "
+            f"({draft.priority}). It is flagged incomplete; missing: {missing}. "
+            "It still needs normal approval before publishing."
+        )
+        data.update(incomplete=True, missing=list(draft.missing_fields))
+    else:
+        body = f"Draft ticket ready for approval: {draft.summary} ({draft.priority})."
+    return BotMessage("draft", body, data)
 
 
 @dataclass
@@ -158,12 +175,7 @@ class IntakeService:
                 "confirmation_request", body, {"snapshot": snapshot, "notify": [thread.reporter_id]}
             )
         if kind is ActionKind.DRAFT_TICKET:
-            draft = thread.create_draft()
-            return BotMessage(
-                "draft",
-                f"Draft ticket ready for approval: {draft.summary} ({draft.priority}).",
-                {"draft_id": draft.id},
-            )
+            return draft_message(thread.create_draft())
         return None
 
     @staticmethod

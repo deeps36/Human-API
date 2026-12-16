@@ -383,6 +383,7 @@ class Thread:
             reporter_id=self.reporter_id,
             assignee_id=self.assignee_id,
             incomplete=incomplete,
+            title=self.title,
         )
         self.drafts.append(draft)
         self._set_status(ThreadStatus.DRAFTED, by)

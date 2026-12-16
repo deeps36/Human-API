@@ -42,8 +42,8 @@ def cited_summary(thread: Thread, messages: list[MessageRow]) -> dict[str, Any]:
     for name, fact in thread.facts().items():
         note = "" if fact.agreed else " (not yet agreed)"
         source = by_id.get(fact.source_message_id or "")
-        ref = f" [{source.id}]" if source else ""
-        lines.append(f"- {name.replace('_', ' ').capitalize()}: {fact.value}{note}{ref}")
+        # Citations travel as structured data, not as markers in the text.
+        lines.append(f"- {name.replace('_', ' ').capitalize()}: {fact.value}{note}")
         if source and all(c["message_id"] != source.id for c in citations):
             citations.append({"message_id": source.id, "text": source.body})
     return {"thread_id": thread.id, "text": "\n".join(lines), "citations": citations}
