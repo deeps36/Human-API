@@ -1,5 +1,8 @@
 """Runs only against a real PostgreSQL with pgvector:
-HUMAN_API_TEST_PG_URL=postgresql+psycopg://human_api:human_api@localhost:5432/human_api
+HUMAN_API_TEST_PG_URL=postgresql+psycopg://human_api:<password>@localhost:5432/human_api_test
+
+Use a separate test database, never the app's own: this test drops thread_embeddings
+and inserts dummy threads, which would wipe the app's index and surface fake duplicates.
 """
 
 import os
